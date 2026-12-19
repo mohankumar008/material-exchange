@@ -1,5 +1,6 @@
 const Request = require("../models/Request");
 const Listing = require("../models/Listing");
+const notify = require("../utils/notify");
 
 // Buyer: request anuppu
 exports.createRequest = async (req, res) => {
@@ -27,6 +28,11 @@ exports.createRequest = async (req, res) => {
 
     listing.status = "requested";
     await listing.save();
+
+    await notify(
+      listing.seller,
+      `Pudhu request vandhirukku: "${listing.title}"`,
+    );
 
     res.status(201).json(request);
   } catch (err) {
@@ -82,16 +88,33 @@ exports.acceptRequest = async (req, res) => {
     request.status = "accepted";
     await request.save();
 
-    await Listing.findByIdAndUpdate(request.listing, { status: "accepted" });
+    const listing = await Listing.findByIdAndUpdate(
+      request.listing,
+      { status: "accepted" },
+      { new: true },
+    );
+
     // matha pending requests ellam reject
+    const others = await Request.find({
+      listing: request.listing,
+      _id: { $ne: request._id },
+      status: "pending",
+    });
     await Request.updateMany(
-      {
-        listing: request.listing,
-        _id: { $ne: request._id },
-        status: "pending",
-      },
+      { _id: { $in: others.map((o) => o._id) } },
       { status: "rejected" },
     );
+
+    await notify(
+      request.buyer,
+      `Unga request accept aagiduchu: "${listing.title}"`,
+    );
+    for (const o of others) {
+      await notify(
+        o.buyer,
+        `Unga request reject aagiduchu: "${listing.title}"`,
+      );
+    }
 
     res.json(request);
   } catch (err) {
@@ -119,6 +142,12 @@ exports.rejectRequest = async (req, res) => {
     if (!stillPending)
       await Listing.findByIdAndUpdate(request.listing, { status: "available" });
 
+    const listing = await Listing.findById(request.listing).select("title");
+    await notify(
+      request.buyer,
+      `Unga request reject aagiduchu: "${listing?.title}"`,
+    );
+
     res.json(request);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -136,7 +165,17 @@ exports.markPickedUp = async (req, res) => {
 
     request.status = "picked_up";
     await request.save();
-    await Listing.findByIdAndUpdate(request.listing, { status: "picked_up" });
+
+    const listing = await Listing.findByIdAndUpdate(
+      request.listing,
+      { status: "picked_up" },
+      { new: true },
+    );
+    await notify(
+      request.buyer,
+      `Material picked up nu mark aagiduchu: "${listing.title}"`,
+    );
+
     res.json(request);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -152,7 +191,17 @@ exports.markCompleted = async (req, res) => {
 
     request.status = "completed";
     await request.save();
-    await Listing.findByIdAndUpdate(request.listing, { status: "completed" });
+
+    const listing = await Listing.findByIdAndUpdate(
+      request.listing,
+      { status: "completed" },
+      { new: true },
+    );
+    await notify(
+      request.buyer,
+      `Exchange complete aagiduchu: "${listing.title}". Rate pannalaam!`,
+    );
+
     res.json(request);
   } catch (err) {
     res.status(500).json({ message: err.message });

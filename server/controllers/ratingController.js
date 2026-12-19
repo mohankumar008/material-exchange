@@ -1,6 +1,7 @@
 const Rating = require("../models/Rating");
 const Request = require("../models/Request");
 const User = require("../models/User");
+const notify = require("../utils/notify");
 
 exports.createRating = async (req, res) => {
   try {
@@ -29,6 +30,7 @@ exports.createRating = async (req, res) => {
       stars: Number(stars),
       comment,
     });
+    await notify(to, `Unga exchange ku ${stars}⭐ rating kidaichirukku`);
 
     // avg + count marubadiyum calculate panni user la save
     const agg = await Rating.aggregate([

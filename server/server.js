@@ -13,6 +13,7 @@ app.use("/uploads", express.static("uploads"));
 app.use("/api/listings", require("./routes/listingRoutes"));
 app.use("/api/requests", require("./routes/requestRoutes"));
 app.use("/api/ratings", require("./routes/ratingRoutes"));
+app.use("/api/notifications", require("./routes/notificationRoutes"));
 
 connectDB().then(() =>
   app.listen(process.env.PORT, () => console.log("Server running")),
