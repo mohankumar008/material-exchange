@@ -41,7 +41,7 @@ exports.createListing = async (req, res) => {
 exports.getListings = async (req, res) => {
   try {
     const { category, condition, lat, lng, maxKm } = req.query;
-    const filter = { status: "available" };
+    const filter = { status: { $in: ["available", "requested"] } };
     if (category) filter.category = category;
     if (condition) filter.condition = condition;
 

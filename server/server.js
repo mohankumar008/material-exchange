@@ -11,6 +11,7 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/uploads", express.static("uploads"));
 app.use("/api/listings", require("./routes/listingRoutes"));
+app.use("/api/requests", require("./routes/requestRoutes"));
 
 connectDB().then(() =>
   app.listen(process.env.PORT, () => console.log("Server running")),
