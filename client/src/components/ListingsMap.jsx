@@ -7,18 +7,8 @@ import {
   CircleMarker,
   useMap,
 } from "react-leaflet";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
-
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
+import { pinIcon } from "../mapIcon";
 
 // ellaa markers um screen la theriyura mathiri zoom
 function FitBounds({ points }) {
@@ -65,9 +55,9 @@ export default function ListingsMap({
             center={[userCoords.lat, userCoords.lng]}
             radius={8}
             pathOptions={{
-              color: "#1f4d3a",
-              fillColor: "#1f4d3a",
-              fillOpacity: 0.8,
+              color: "#b8893b",
+              fillColor: "#b8893b",
+              fillOpacity: 0.9,
             }}
           >
             <Popup>Neenga inga irukkeenga</Popup>
@@ -77,6 +67,7 @@ export default function ListingsMap({
         {listings.map((l) => (
           <Marker
             key={l._id}
+            icon={pinIcon}
             position={[l.location.coordinates[1], l.location.coordinates[0]]}
           >
             <Popup>

@@ -6,19 +6,8 @@ import {
   useMap,
   useMapEvents,
 } from "react-leaflet";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
-import markerIcon from "leaflet/dist/images/marker-icon.png";
-import markerShadow from "leaflet/dist/images/marker-shadow.png";
-
-// Vite la default marker icon break aagum, ithu fix
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-});
+import { pinIcon } from "../mapIcon";
 
 function ClickHandler({ onPick }) {
   useMapEvents({
@@ -46,7 +35,7 @@ export default function LocationPicker({ lat, lng, onPick }) {
     <MapContainer
       center={hasPoint ? [lat, lng] : [11.1271, 78.6569]} // Tamil Nadu center
       zoom={hasPoint ? 13 : 7}
-      style={{ height: 300, width: "100%", borderRadius: 8 }}
+      style={{ height: 300, width: "100%" }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -54,7 +43,7 @@ export default function LocationPicker({ lat, lng, onPick }) {
       />
       <ClickHandler onPick={onPick} />
       <Recenter lat={hasPoint ? lat : null} lng={hasPoint ? lng : null} />
-      {hasPoint && <Marker position={[lat, lng]} />}
+      {hasPoint && <Marker icon={pinIcon} position={[lat, lng]} />}
     </MapContainer>
   );
 }

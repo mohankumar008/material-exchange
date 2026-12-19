@@ -8,44 +8,53 @@ export default function Dashboard() {
     api.get("/listings/stats/me").then(({ data }) => setStats(data));
   }, []);
 
-  if (!stats) return <p style={{ padding: 24 }}>Loading...</p>;
+  if (!stats) return <div className="empty">Loading...</div>;
 
   const count = (status) =>
     stats.byStatus.find((s) => s._id === status)?.count || 0;
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2>My Impact</h2>
-
-      <div
-        style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 24 }}
-      >
-        <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 16 }}>
-          <h3>{stats.totalListings}</h3>
-          <p>Total listings</p>
-        </div>
-        <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 16 }}>
-          <h3>{count("available") + count("requested")}</h3>
-          <p>Active</p>
-        </div>
-        <div style={{ border: "1px solid #ccc", borderRadius: 8, padding: 16 }}>
-          <h3>{count("completed")}</h3>
-          <p>Completed exchanges</p>
+    <div>
+      <div className="page-head">
+        <div>
+          <h2>My Impact</h2>
+          <p>Neenga landfill ku pogaama reuse panna materials</p>
         </div>
       </div>
 
-      <h3>Material diverted from waste</h3>
-      {stats.diverted.length === 0 ? (
-        <p>Innum exchange complete aagala.</p>
-      ) : (
-        <ul>
-          {stats.diverted.map((d) => (
-            <li key={d._id}>
-              <strong>{d.total}</strong> {d._id} ({d.listings} listings)
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="stats-grid">
+        <div className="stat">
+          <div className="num">{stats.totalListings}</div>
+          <div className="label">Total listings</div>
+        </div>
+        <div className="stat">
+          <div className="num">{count("available") + count("requested")}</div>
+          <div className="label">Active listings</div>
+        </div>
+        <div className="stat">
+          <div className="num">{count("completed")}</div>
+          <div className="label">Completed exchanges</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>Material diverted from waste</h3>
+        {stats.diverted.length === 0 ? (
+          <p className="meta">Innum exchange complete aagala.</p>
+        ) : (
+          <ul className="diverted-list">
+            {stats.diverted.map((d) => (
+              <li key={d._id}>
+                <span className="diverted-num">{d.total}</span>
+                <span>
+                  {d._id}
+                  <small> · {d.listings} listing(s)</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

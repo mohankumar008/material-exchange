@@ -17,22 +17,34 @@ function RateForm({ requestId, onDone }) {
   };
 
   return (
-    <div style={{ marginTop: 8 }}>
-      <select value={stars} onChange={(e) => setStars(Number(e.target.value))}>
-        {[5, 4, 3, 2, 1].map((s) => (
-          <option key={s} value={s}>
-            {"⭐".repeat(s)} ({s})
-          </option>
-        ))}
-      </select>{" "}
-      <input
-        placeholder="Comment (optional)"
-        value={comment}
-        onChange={(e) => setComment(e.target.value)}
-      />{" "}
-      <button onClick={submit}>Submit rating</button>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-    </div>
+    <>
+      <div className="rate-box">
+        <select
+          value={stars}
+          onChange={(e) => setStars(Number(e.target.value))}
+        >
+          {[5, 4, 3, 2, 1].map((s) => (
+            <option key={s} value={s}>
+              {"⭐".repeat(s)} ({s})
+            </option>
+          ))}
+        </select>
+        <input
+          placeholder="Comment (optional)"
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          style={{ flex: 1, minWidth: 160 }}
+        />
+        <button className="btn-primary btn-sm" onClick={submit}>
+          Submit rating
+        </button>
+      </div>
+      {error && (
+        <div className="alert alert-error" style={{ marginTop: 8 }}>
+          {error}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -47,7 +59,7 @@ export default function Requests() {
   const [mine, setMine] = useState([]);
   const [received, setReceived] = useState([]);
   const [rated, setRated] = useState([]); // rate panna request ids
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null); // { type, text }
   const [highlightId, setHighlightId] = useState(targetId);
   const scrolledFor = useRef(null);
 
@@ -64,7 +76,10 @@ export default function Requests() {
         setTab("mine");
       }
     } catch (err) {
-      setMessage(err.response?.data?.message || "Requests load aagala");
+      setMessage({
+        type: "error",
+        text: err.response?.data?.message || "Requests load aagala",
+      });
     }
 
     try {
@@ -120,98 +135,133 @@ export default function Requests() {
   const act = async (id, action) => {
     try {
       await api.patch(`/requests/${id}/${action}`);
-      setMessage("Updated");
+      setMessage({ type: "success", text: "Updated" });
       load();
     } catch (err) {
-      setMessage(err.response?.data?.message || "Action failed");
+      setMessage({
+        type: "error",
+        text: err.response?.data?.message || "Action failed",
+      });
     }
   };
 
   const list = tab === "received" ? received : mine;
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2>Requests</h2>
+    <div>
+      <div className="page-head">
+        <div>
+          <h2>Requests</h2>
+          <p>Neenga anuppina matrum ungalukku vandha requests</p>
+        </div>
+      </div>
 
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+      <div className="tabs">
         <button
+          className="tab"
           onClick={() => setTab("received")}
           disabled={tab === "received"}
         >
           Received ({received.length})
         </button>
-        <button onClick={() => setTab("mine")} disabled={tab === "mine"}>
+        <button
+          className="tab"
+          onClick={() => setTab("mine")}
+          disabled={tab === "mine"}
+        >
           My Requests ({mine.length})
         </button>
       </div>
 
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {list.length === 0 && <p>Requests edhuvum illa.</p>}
+      {message && (
+        <div
+          className={
+            "alert " +
+            (message.type === "error" ? "alert-error" : "alert-success")
+          }
+        >
+          {message.text}
+        </div>
+      )}
 
-      <div style={{ display: "grid", gap: 12 }}>
-        {list.map((r) => {
-          const highlighted = r._id === highlightId;
-          return (
-            <div
-              key={r._id}
-              id={`req-${r._id}`}
-              style={{
-                border: highlighted ? "2px solid #2563eb" : "1px solid #ccc",
-                background: highlighted ? "#eef6ff" : "transparent",
-                borderRadius: 8,
-                padding: 12,
-                transition: "background 0.3s, border 0.3s",
-              }}
-            >
+      {list.length === 0 && <div className="empty">Requests edhuvum illa.</div>}
+
+      <div className="request-list">
+        {list.map((r) => (
+          <div
+            key={r._id}
+            id={`req-${r._id}`}
+            className={
+              "card request-card" + (r._id === highlightId ? " highlight" : "")
+            }
+          >
+            <div className="request-top">
               <h3>{r.listing?.title}</h3>
-              <p>
-                Status: <strong>{r.status}</strong>
-              </p>
-              <p>Message: {r.message}</p>
+              <span className={"badge badge-" + r.status}>
+                {r.status.replace("_", " ")}
+              </span>
+            </div>
 
-              {tab === "received" ? (
-                <>
-                  <p>
-                    Buyer: {r.buyer?.name}{" "}
-                    {r.buyer?.phone && `(${r.buyer.phone})`}
-                  </p>
+            <p className="meta">Message: {r.message}</p>
+
+            {tab === "received" ? (
+              <>
+                <p className="meta">
+                  Buyer: {r.buyer?.name}{" "}
+                  {r.buyer?.phone && `(${r.buyer.phone})`}
+                </p>
+                <div className="actions">
                   {r.status === "pending" && (
                     <>
-                      <button onClick={() => act(r._id, "accept")}>
+                      <button
+                        className="btn-primary btn-sm"
+                        onClick={() => act(r._id, "accept")}
+                      >
                         Accept
-                      </button>{" "}
-                      <button onClick={() => act(r._id, "reject")}>
+                      </button>
+                      <button
+                        className="btn-danger btn-sm"
+                        onClick={() => act(r._id, "reject")}
+                      >
                         Reject
                       </button>
                     </>
                   )}
                   {r.status === "accepted" && (
-                    <button onClick={() => act(r._id, "pickup")}>
+                    <button
+                      className="btn-primary btn-sm"
+                      onClick={() => act(r._id, "pickup")}
+                    >
                       Mark picked up
                     </button>
                   )}
                   {r.status === "picked_up" && (
-                    <button onClick={() => act(r._id, "complete")}>
+                    <button
+                      className="btn-primary btn-sm"
+                      onClick={() => act(r._id, "complete")}
+                    >
                       Mark completed
                     </button>
                   )}
-                </>
-              ) : (
-                <p>
-                  Seller: {r.seller?.name}{" "}
-                  {r.seller?.phone && `(${r.seller.phone})`}
-                </p>
-              )}
+                </div>
+              </>
+            ) : (
+              <p className="meta">
+                Seller: {r.seller?.name}{" "}
+                {r.seller?.phone && `(${r.seller.phone})`}
+              </p>
+            )}
 
-              {r.status === "completed" &&
-                (rated.includes(r._id) ? (
-                  <p>✅ Neenga already rate pannitteenga</p>
-                ) : (
-                  <RateForm requestId={r._id} onDone={load} />
-                ))}
-            </div>
-          );
-        })}
+            {r.status === "completed" &&
+              (rated.includes(r._id) ? (
+                <p className="meta" style={{ marginTop: 10 }}>
+                  ✅ Neenga already rate pannitteenga
+                </p>
+              ) : (
+                <RateForm requestId={r._id} onDone={load} />
+              ))}
+          </div>
+        ))}
       </div>
     </div>
   );

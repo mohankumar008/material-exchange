@@ -365,3 +365,24 @@ legend { padding: 0 6px; font-weight: 600; color: var(--primary); }
 .popup-meta { color: var(--muted); font-size: 13px; font-weight: 400; }
 .popup-btn { margin-top: 4px; width: 100%; }
 .leaflet-popup-content { margin: 12px 14px; }
+
+/* ---------- Dashboard list ---------- */
+.diverted-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.diverted-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.diverted-list li:last-child { border-bottom: none; }
+.diverted-num {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--primary);
+  min-width: 56px;
+}
+/* ---------- Map pin ---------- */
+.pin { background: none; border: none; }
+.pin svg { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
