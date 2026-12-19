@@ -15,6 +15,9 @@ const CATEGORIES = [
 ];
 const CONDITIONS = ["new", "like-new", "used"];
 
+const imgSrc = (path) =>
+  path.startsWith("http") ? path : import.meta.env.VITE_API_URL + path;
+
 export default function Listings() {
   const { user } = useAuth();
   const [listings, setListings] = useState([]);
@@ -24,7 +27,7 @@ export default function Listings() {
     maxKm: 50,
   });
   const [coords, setCoords] = useState(null); // { lat, lng }
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(null); // { type, text }
   const [view, setView] = useState("list");
 
   const fetchListings = async () => {
@@ -52,36 +55,42 @@ export default function Listings() {
     navigator.geolocation.getCurrentPosition(
       (pos) =>
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () => setMessage("Location permission kudukkala"),
+      () =>
+        setMessage({ type: "error", text: "Location permission kudukkala" }),
     );
   };
 
   const requestListing = async (id) => {
     try {
       await api.post("/requests", { listingId: id, message: "Interested" });
-      setMessage("Request anuppiyaachu!");
+      setMessage({ type: "success", text: "Request anuppiyaachu!" });
       fetchListings();
     } catch (err) {
-      setMessage(err.response?.data?.message || "Request failed");
+      setMessage({
+        type: "error",
+        text: err.response?.data?.message || "Request failed",
+      });
     }
   };
 
   return (
-    <div style={{ padding: 24 }}>
-      <h2>Available Materials</h2>
-
-      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-        <button onClick={() => setView("list")} disabled={view === "list"}>
-          List
-        </button>
-        <button onClick={() => setView("map")} disabled={view === "map"}>
-          Map
-        </button>
+    <div>
+      <div className="page-head">
+        <div>
+          <h2>Available Materials</h2>
+          <p>Unga area la irukkura leftover construction materials</p>
+        </div>
+        <div className="segmented">
+          <button onClick={() => setView("list")} disabled={view === "list"}>
+            List
+          </button>
+          <button onClick={() => setView("map")} disabled={view === "map"}>
+            Map
+          </button>
+        </div>
       </div>
 
-      <div
-        style={{ display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap" }}
-      >
+      <div className="filters">
         <select
           name="category"
           value={filters.category}
@@ -108,29 +117,44 @@ export default function Listings() {
           ))}
         </select>
 
-        <button onClick={useMyLocation}>Near me</button>
+        <span className="spacer" />
+
         {coords && (
           <>
             <select name="maxKm" value={filters.maxKm} onChange={handleChange}>
               {[5, 10, 25, 50, 100].map((k) => (
                 <option key={k} value={k}>
-                  {k} km
+                  Within {k} km
                 </option>
               ))}
             </select>
-            <button onClick={() => setCoords(null)}>Clear location</button>
+            <button className="btn-outline" onClick={() => setCoords(null)}>
+              Clear location
+            </button>
           </>
         )}
+        <button className="btn-primary" onClick={useMyLocation}>
+          Near me
+        </button>
       </div>
 
-      {message && <p style={{ color: "green" }}>{message}</p>}
+      {message && (
+        <div
+          className={
+            "alert " +
+            (message.type === "error" ? "alert-error" : "alert-success")
+          }
+        >
+          {message.text}
+        </div>
+      )}
 
       {listings.length === 0 && (
-        <p>
+        <div className="empty">
           {coords
             ? `${filters.maxKm} km kulla listings illa. Radius athigapaduthunga or "Clear location" click pannunga.`
             : "Listings edhuvum illa."}
-        </p>
+        </div>
       )}
 
       {view === "map" ? (
@@ -141,49 +165,59 @@ export default function Listings() {
           currentUserId={user.id}
         />
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-            gap: 16,
-          }}
-        >
+        <div className="listing-grid">
           {listings.map((l) => (
-            <div
-              key={l._id}
-              style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}
-            >
-              {l.images[0] && (
+            <div key={l._id} className="listing-card">
+              {l.images[0] ? (
                 <img
-                  src={import.meta.env.VITE_API_URL + l.images[0]}
+                  className="listing-img"
+                  src={imgSrc(l.images[0])}
                   alt={l.title}
-                  style={{
-                    width: "100%",
-                    height: 160,
-                    objectFit: "cover",
-                    borderRadius: 4,
-                  }}
                 />
+              ) : (
+                <div className="listing-img-empty">No image</div>
               )}
-              <h3>{l.title}</h3>
-              <p>
-                {l.category} | {l.condition}
-              </p>
-              <p>
-                {l.quantity} {l.unit} | {l.price === 0 ? "Free" : `₹${l.price}`}
-              </p>
-              <p>{l.address}</p>
-              {l.distanceMeters !== undefined && (
-                <p>{(l.distanceMeters / 1000).toFixed(1)} km away</p>
-              )}
-              <p>
-                Seller: {l.seller?.name}{" "}
-                {l.seller?.ratingCount > 0 &&
-                  `⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
-              </p>
-              {l.seller?._id !== user.id && (
-                <button onClick={() => requestListing(l._id)}>Request</button>
-              )}
+
+              <div className="listing-body">
+                <div className="tags">
+                  <span className="tag">{l.category}</span>
+                  <span className="tag">{l.condition}</span>
+                  <span className={"badge badge-" + l.status}>{l.status}</span>
+                </div>
+
+                <h3>{l.title}</h3>
+
+                <p className="price">
+                  {l.price === 0 ? "Free" : `₹${l.price}`}
+                  <span className="meta">
+                    {" "}
+                    · {l.quantity} {l.unit}
+                  </span>
+                </p>
+
+                <p className="meta">{l.address}</p>
+                {l.distanceMeters !== undefined && (
+                  <p className="meta">
+                    {(l.distanceMeters / 1000).toFixed(1)} km away
+                  </p>
+                )}
+
+                <div className="listing-foot">
+                  <span className="meta">
+                    {l.seller?.name}
+                    {l.seller?.ratingCount > 0 &&
+                      ` ⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
+                  </span>
+                  {l.seller?._id !== user.id && (
+                    <button
+                      className="btn-primary btn-sm"
+                      onClick={() => requestListing(l._id)}
+                    >
+                      Request
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
           ))}
         </div>

@@ -351,3 +351,17 @@ legend { padding: 0 6px; font-weight: 600; color: var(--primary); }
   .notif-panel { width: 290px; }
   .nav-user { display: none; }
 }
+/* ---------- Map ---------- */
+.map-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.popup { min-width: 170px; display: grid; gap: 4px; font-family: "Inter", sans-serif; }
+.popup-title { font-family: "Playfair Display", Georgia, serif; font-size: 16px; color: var(--primary); }
+.popup-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.popup-price { font-weight: 600; color: var(--primary); }
+.popup-meta { color: var(--muted); font-size: 13px; font-weight: 400; }
+.popup-btn { margin-top: 4px; width: 100%; }
+.leaflet-popup-content { margin: 12px 14px; }
