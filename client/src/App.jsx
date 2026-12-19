@@ -1,12 +1,20 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
+import Navbar from "./components/Navbar";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import Home from "./pages/Home";
+import Listings from "./pages/Listings";
+import CreateListing from "./pages/CreateListing";
 
 function Protected({ children }) {
   const { user } = useAuth();
-  return user ? children : <Navigate to="/login" />;
+  if (!user) return <Navigate to="/login" />;
+  return (
+    <>
+      <Navbar />
+      {children}
+    </>
+  );
 }
 
 export default function App() {
@@ -16,7 +24,15 @@ export default function App() {
         path="/"
         element={
           <Protected>
-            <Home />
+            <Listings />
+          </Protected>
+        }
+      />
+      <Route
+        path="/create"
+        element={
+          <Protected>
+            <CreateListing />
           </Protected>
         }
       />
