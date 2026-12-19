@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import LocationPicker from "../components/LocationPicker";
 
 
 const CATEGORIES = [
@@ -129,8 +130,6 @@ export default function CreateListing() {
         <fieldset style={{ display: "grid", gap: 8 }}>
           <legend>Location</legend>
 
-         
-
           <button type="button" onClick={useMyLocation}>
             Use my current location
           </button>
@@ -156,6 +155,18 @@ export default function CreateListing() {
               required
             />
           </div>
+          <LocationPicker
+            lat={form.lat === "" ? null : Number(form.lat)}
+            lng={form.lng === "" ? null : Number(form.lng)}
+            onPick={(lat, lng) =>
+              setForm((f) => ({
+                ...f,
+                lat: lat.toFixed(6),
+                lng: lng.toFixed(6),
+              }))
+            }
+          />
+          <small>Map la click panni exact idam pick pannunga</small>
         </fieldset>
 
         <input
