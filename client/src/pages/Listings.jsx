@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import ListingsMap from "../components/ListingsMap";
 
 const CATEGORIES = [
   "tiles",
@@ -24,6 +25,7 @@ export default function Listings() {
   });
   const [coords, setCoords] = useState(null); // { lat, lng }
   const [message, setMessage] = useState("");
+  const [view, setView] = useState("list");
 
   const fetchListings = async () => {
     const params = {};
@@ -67,6 +69,15 @@ export default function Listings() {
   return (
     <div style={{ padding: 24 }}>
       <h2>Available Materials</h2>
+
+      <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+        <button onClick={() => setView("list")} disabled={view === "list"}>
+          List
+        </button>
+        <button onClick={() => setView("map")} disabled={view === "map"}>
+          Map
+        </button>
+      </div>
 
       <div
         style={{ display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap" }}
@@ -122,45 +133,57 @@ export default function Listings() {
         </p>
       )}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-          gap: 16,
-        }}
-      >
-        {listings.map((l) => (
-          <div
-            key={l._id}
-            style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}
-          >
-            {l.images[0] && (
-              <img
-                src={import.meta.env.VITE_API_URL + l.images[0]}
-                alt={l.title}
-                style={{
-                  width: "100%",
-                  height: 160,
-                  objectFit: "cover",
-                  borderRadius: 4,
-                }}
-              />
-            )}
-            <h3>{l.title}</h3>
-            <p>
-              {l.category} | {l.condition}
-            </p>
-            <p>
-              {l.quantity} {l.unit} | {l.price === 0 ? "Free" : `₹${l.price}`}
-            </p>
-            <p>{l.address}</p>
-            <p>Seller: {l.seller?.name}</p>
-            {l.seller?._id !== user.id && (
-              <button onClick={() => requestListing(l._id)}>Request</button>
-            )}
-          </div>
-        ))}
-      </div>
+      {view === "map" ? (
+        <ListingsMap
+          listings={listings}
+          userCoords={coords}
+          onRequest={requestListing}
+          currentUserId={user.id}
+        />
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+            gap: 16,
+          }}
+        >
+          {listings.map((l) => (
+            <div
+              key={l._id}
+              style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}
+            >
+              {l.images[0] && (
+                <img
+                  src={import.meta.env.VITE_API_URL + l.images[0]}
+                  alt={l.title}
+                  style={{
+                    width: "100%",
+                    height: 160,
+                    objectFit: "cover",
+                    borderRadius: 4,
+                  }}
+                />
+              )}
+              <h3>{l.title}</h3>
+              <p>
+                {l.category} | {l.condition}
+              </p>
+              <p>
+                {l.quantity} {l.unit} | {l.price === 0 ? "Free" : `₹${l.price}`}
+              </p>
+              <p>{l.address}</p>
+              {l.distanceMeters !== undefined && (
+                <p>{(l.distanceMeters / 1000).toFixed(1)} km away</p>
+              )}
+              <p>Seller: {l.seller?.name}</p>
+              {l.seller?._id !== user.id && (
+                <button onClick={() => requestListing(l._id)}>Request</button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
