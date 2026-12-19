@@ -1,6 +1,8 @@
 const Listing = require("../models/Listing");
 const mongoose = require("mongoose");
 
+const SELLER_FIELDS = "name phone ratingAvg ratingCount";
+
 exports.createListing = async (req, res) => {
   try {
     const {
@@ -42,22 +44,37 @@ exports.createListing = async (req, res) => {
 exports.getListings = async (req, res) => {
   try {
     const { category, condition, lat, lng, maxKm } = req.query;
-    const filter = { status: { $in: ["available", "requested"] } };
-    if (category) filter.category = category;
-    if (condition) filter.condition = condition;
+    const match = { status: { $in: ["available", "requested"] } };
+    if (category) match.category = category;
+    if (condition) match.condition = condition;
+
+    let listings;
 
     if (lat && lng) {
-      filter.location = {
-        $near: {
-          $geometry: { type: "Point", coordinates: [Number(lng), Number(lat)] },
-          $maxDistance: Number(maxKm || 10) * 1000,
+      // $geoNear: nearest first + distanceMeters kooda tharum
+      listings = await Listing.aggregate([
+        {
+          $geoNear: {
+            near: { type: "Point", coordinates: [Number(lng), Number(lat)] },
+            distanceField: "distanceMeters",
+            maxDistance: Number(maxKm || 10) * 1000,
+            query: match,
+            spherical: true,
+          },
         },
-      };
+        { $limit: 50 },
+      ]);
+      await Listing.populate(listings, {
+        path: "seller",
+        select: SELLER_FIELDS,
+      });
+    } else {
+      listings = await Listing.find(match)
+        .populate("seller", SELLER_FIELDS)
+        .sort("-createdAt")
+        .limit(50);
     }
 
-    const listings = await Listing.find(filter)
-      .populate("seller", "name phone")
-      .limit(50);
     res.json(listings);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -68,7 +85,7 @@ exports.getListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id).populate(
       "seller",
-      "name phone",
+      SELLER_FIELDS,
     );
     if (!listing) return res.status(404).json({ message: "Not found" });
     res.json(listing);
@@ -76,6 +93,7 @@ exports.getListing = async (req, res) => {
     res.status(400).json({ message: "Invalid id" });
   }
 };
+
 exports.getMyStats = async (req, res) => {
   try {
     const sellerId = new mongoose.Types.ObjectId(req.userId);

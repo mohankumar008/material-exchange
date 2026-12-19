@@ -1,23 +1,72 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 
+function RateForm({ requestId, onDone }) {
+  const [stars, setStars] = useState(5);
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
+
+  const submit = async () => {
+    try {
+      await api.post("/ratings", { requestId, stars, comment });
+      onDone();
+    } catch (err) {
+      setError(err.response?.data?.message || "Rating failed");
+    }
+  };
+
+  return (
+    <div style={{ marginTop: 8 }}>
+      <select value={stars} onChange={(e) => setStars(Number(e.target.value))}>
+        {[5, 4, 3, 2, 1].map((s) => (
+          <option key={s} value={s}>
+            {"⭐".repeat(s)} ({s})
+          </option>
+        ))}
+      </select>{" "}
+      <input
+        placeholder="Comment (optional)"
+        value={comment}
+        onChange={(e) => setComment(e.target.value)}
+      />{" "}
+      <button onClick={submit}>Submit rating</button>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+    </div>
+  );
+}
+
 export default function Requests() {
   const [tab, setTab] = useState("received");
   const [mine, setMine] = useState([]);
   const [received, setReceived] = useState([]);
+  const [rated, setRated] = useState([]); // rate panna request ids
   const [message, setMessage] = useState("");
 
-  const load = async () => {
-    const [m, r] = await Promise.all([
-      api.get("/requests/mine"),
-      api.get("/requests/received"),
-    ]);
-    setMine(m.data);
-    setReceived(r.data);
+  const load = async (first = false) => {
+    try {
+      const [m, r] = await Promise.all([
+        api.get("/requests/mine"),
+        api.get("/requests/received"),
+      ]);
+      setMine(m.data);
+      setReceived(r.data);
+      // first load la received empty, mine la data irundha My Requests tab open aagum
+      if (first && r.data.length === 0 && m.data.length > 0) setTab("mine");
+    } catch (err) {
+      setMessage(err.response?.data?.message || "Requests load aagala");
+    }
+
+    // ratings fail aanaalum cards theriyanum
+    try {
+      const rt = await api.get("/ratings/mine");
+      setRated(rt.data.map((x) => x.request));
+    } catch {
+      setRated([]);
+    }
   };
 
   useEffect(() => {
-    load();
+    load(true);
   }, []);
 
   const act = async (id, action) => {
@@ -92,6 +141,13 @@ export default function Requests() {
                 {r.seller?.phone && `(${r.seller.phone})`}
               </p>
             )}
+
+            {r.status === "completed" &&
+              (rated.includes(r._id) ? (
+                <p>✅ Neenga already rate pannitteenga</p>
+              ) : (
+                <RateForm requestId={r._id} onDone={load} />
+              ))}
           </div>
         ))}
       </div>

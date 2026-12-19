@@ -87,7 +87,9 @@ export default function ListingsMap({
                 <br />
               </>
             )}
-            Seller: {l.seller?.name}
+            Seller: {l.seller?.name}{" "}
+            {l.seller?.ratingCount > 0 &&
+              `⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
             <br />
             {l.seller?._id !== currentUserId && (
               <button onClick={() => onRequest(l._id)}>Request</button>

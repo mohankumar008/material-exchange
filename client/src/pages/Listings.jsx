@@ -176,7 +176,11 @@ export default function Listings() {
               {l.distanceMeters !== undefined && (
                 <p>{(l.distanceMeters / 1000).toFixed(1)} km away</p>
               )}
-              <p>Seller: {l.seller?.name}</p>
+              <p>
+                Seller: {l.seller?.name}{" "}
+                {l.seller?.ratingCount > 0 &&
+                  `⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
+              </p>
               {l.seller?._id !== user.id && (
                 <button onClick={() => requestListing(l._id)}>Request</button>
               )}
