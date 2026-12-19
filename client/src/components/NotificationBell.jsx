@@ -20,58 +20,68 @@ export default function NotificationBell() {
 
   useEffect(() => {
     load();
-    const id = setInterval(load, 15000); // 15 second ku oru thadava
+    // panel open la irukkum pothu refresh pannaadhu, list maaraama irukka
+    const id = setInterval(() => {
+      if (!open) load();
+    }, 15000);
     return () => clearInterval(id);
-  }, []);
+  }, [open]);
+
+  const closePanel = () => {
+    setOpen(false);
+    setItems([]); // padicha notifications list la irundhu maraiyum
+  };
 
   const toggle = async () => {
-    const next = !open;
-    setOpen(next);
-    if (next && unread > 0) {
+    if (open) {
+      closePanel();
+      return;
+    }
+    await load(); // latest unread edu
+    setOpen(true);
+    try {
       await api.patch("/notifications/read-all");
       setUnread(0);
+    } catch {
+      // ignore
     }
   };
 
   const go = (link) => {
-    setOpen(false);
+    closePanel();
     navigate(link);
   };
 
   return (
-    <div style={{ position: "relative" }} data-notif>
-      <button onClick={toggle}>
-        🔔 {unread > 0 && <strong>({unread})</strong>}
+    <div className="notif-wrap" data-notif>
+      <button className="notif-btn" onClick={toggle} aria-label="Notifications">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        {unread > 0 && <span className="notif-badge">{unread}</span>}
       </button>
 
       {open && (
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            top: 36,
-            width: 320,
-            maxHeight: 360,
-            overflowY: "auto",
-            background: "white",
-            color: "black",
-            border: "1px solid #ccc",
-            borderRadius: 8,
-            padding: 8,
-            zIndex: 1000,
-          }}
-        >
-          {items.length === 0 && <p>Notifications edhuvum illa.</p>}
+        <div className="notif-panel">
+          <div className="notif-head">Notifications</div>
+          {items.length === 0 && (
+            <div className="notif-empty">Notifications edhuvum illa.</div>
+          )}
           {items.map((n) => (
             <div
               key={n._id}
+              className="notif-item unread"
               onClick={() => go(n.link)}
-              style={{
-                padding: 8,
-                cursor: "pointer",
-                borderBottom: "1px solid #eee",
-                background: n.read ? "white" : "#eef6ff",
-              }}
             >
               <div>{n.message}</div>
               <small>{new Date(n.createdAt).toLocaleString()}</small>

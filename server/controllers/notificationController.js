@@ -1,7 +1,8 @@
 const Notification = require("../models/Notification");
 
+// unread notifications mattum
 exports.getMine = async (req, res) => {
-  const items = await Notification.find({ user: req.userId })
+  const items = await Notification.find({ user: req.userId, read: false })
     .sort("-createdAt")
     .limit(20);
   const unread = await Notification.countDocuments({

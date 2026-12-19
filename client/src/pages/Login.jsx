@@ -23,35 +23,48 @@ export default function Login() {
   };
 
   return (
-    <div style={{ maxWidth: 360, margin: "60px auto" }}>
-      <h2>Login</h2>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <button type="submit">Login</button>
-      </form>
-      <p>
-        Account illaya? <Link to="/register">Register</Link>
-      </p>
+    <div className="auth-wrap">
+      <div className="card auth-card">
+        <div className="auth-brand">
+          <div className="brand-mark">ME</div>
+          <h2>Material Exchange</h2>
+          <p>Leftover construction materials, reused locally.</p>
+        </div>
+
+        {error && <div className="alert alert-error">{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <button type="submit" className="btn-primary btn-block">
+            Login
+          </button>
+        </form>
+
+        <p className="auth-foot">
+          Account illaya? <Link to="/register">Register</Link>
+        </p>
+      </div>
     </div>
   );
 }

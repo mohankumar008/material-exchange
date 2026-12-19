@@ -28,53 +28,69 @@ export default function Register() {
   };
 
   return (
-    <div style={{ maxWidth: 360, margin: "60px auto" }}>
-      <h2>Register</h2>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <input
-          name="name"
-          placeholder="Name"
-          value={form.name}
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password (min 6)"
-          value={form.password}
-          onChange={handleChange}
-          required
-          minLength={6}
-        />
-        <br />
-        <br />
-        <input
-          name="phone"
-          placeholder="Phone"
-          value={form.phone}
-          onChange={handleChange}
-        />
-        <br />
-        <br />
-        <button type="submit">Register</button>
-      </form>
-      <p>
-        Already account irukka? <Link to="/login">Login</Link>
-      </p>
+    <div className="auth-wrap">
+      <div className="card auth-card">
+        <div className="auth-brand">
+          <div className="brand-mark">ME</div>
+          <h2>Create account</h2>
+          <p>Join the local materials exchange.</p>
+        </div>
+
+        {error && <div className="alert alert-error">{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="name">Name</label>
+            <input
+              id="name"
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              minLength={6}
+              value={form.password}
+              onChange={handleChange}
+              required
+            />
+            <span className="hint">Minimum 6 characters</span>
+          </div>
+          <div className="field">
+            <label htmlFor="phone">Phone</label>
+            <input
+              id="phone"
+              name="phone"
+              value={form.phone}
+              onChange={handleChange}
+            />
+          </div>
+          <button type="submit" className="btn-primary btn-block">
+            Register
+          </button>
+        </form>
+
+        <p className="auth-foot">
+          Already account irukka? <Link to="/login">Login</Link>
+        </p>
+      </div>
     </div>
   );
 }

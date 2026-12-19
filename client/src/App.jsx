@@ -14,7 +14,7 @@ function Protected({ children }) {
   return (
     <>
       <Navbar />
-      {children}
+      <main className="container">{children}</main>
     </>
   );
 }
@@ -38,8 +38,6 @@ export default function App() {
           </Protected>
         }
       />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
       <Route
         path="/requests"
         element={
@@ -56,6 +54,8 @@ export default function App() {
           </Protected>
         }
       />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
     </Routes>
   );
 }
