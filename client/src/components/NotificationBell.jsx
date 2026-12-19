@@ -39,7 +39,7 @@ export default function NotificationBell() {
   };
 
   return (
-    <div style={{ position: "relative" }}>
+    <div style={{ position: "relative" }} data-notif>
       <button onClick={toggle}>
         🔔 {unread > 0 && <strong>({unread})</strong>}
       </button>

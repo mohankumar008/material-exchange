@@ -30,7 +30,13 @@ exports.createRating = async (req, res) => {
       stars: Number(stars),
       comment,
     });
-    await notify(to, `Unga exchange ku ${stars}⭐ rating kidaichirukku`);
+    const tab =
+      to.toString() === request.buyer.toString() ? "mine" : "received";
+    await notify(
+      to,
+      `Unga exchange ku ${stars}⭐ rating kidaichirukku`,
+      `/requests?tab=${tab}&id=${request._id}`,
+    );
 
     // avg + count marubadiyum calculate panni user la save
     const agg = await Rating.aggregate([

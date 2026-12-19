@@ -29,9 +29,11 @@ exports.createRequest = async (req, res) => {
     listing.status = "requested";
     await listing.save();
 
+    // seller ku: Received tab, antha request
     await notify(
       listing.seller,
       `Pudhu request vandhirukku: "${listing.title}"`,
+      `/requests?tab=received&id=${request._id}`,
     );
 
     res.status(201).json(request);
@@ -105,14 +107,18 @@ exports.acceptRequest = async (req, res) => {
       { status: "rejected" },
     );
 
+    // accept aana buyer ku
     await notify(
       request.buyer,
       `Unga request accept aagiduchu: "${listing.title}"`,
+      `/requests?tab=mine&id=${request._id}`,
     );
+    // reject aana matha buyers ku
     for (const o of others) {
       await notify(
         o.buyer,
         `Unga request reject aagiduchu: "${listing.title}"`,
+        `/requests?tab=mine&id=${o._id}`,
       );
     }
 
@@ -146,6 +152,7 @@ exports.rejectRequest = async (req, res) => {
     await notify(
       request.buyer,
       `Unga request reject aagiduchu: "${listing?.title}"`,
+      `/requests?tab=mine&id=${request._id}`,
     );
 
     res.json(request);
@@ -174,6 +181,7 @@ exports.markPickedUp = async (req, res) => {
     await notify(
       request.buyer,
       `Material picked up nu mark aagiduchu: "${listing.title}"`,
+      `/requests?tab=mine&id=${request._id}`,
     );
 
     res.json(request);
@@ -200,6 +208,7 @@ exports.markCompleted = async (req, res) => {
     await notify(
       request.buyer,
       `Exchange complete aagiduchu: "${listing.title}". Rate pannalaam!`,
+      `/requests?tab=mine&id=${request._id}`,
     );
 
     res.json(request);

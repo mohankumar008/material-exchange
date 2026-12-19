@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../api";
 
 function RateForm({ requestId, onDone }) {
@@ -35,12 +36,20 @@ function RateForm({ requestId, onDone }) {
   );
 }
 
+const validTab = (t) => (t === "mine" || t === "received" ? t : null);
+
 export default function Requests() {
-  const [tab, setTab] = useState("received");
+  const [searchParams] = useSearchParams();
+  const targetId = searchParams.get("id");
+  const targetTab = validTab(searchParams.get("tab"));
+
+  const [tab, setTab] = useState(targetTab || "received");
   const [mine, setMine] = useState([]);
   const [received, setReceived] = useState([]);
   const [rated, setRated] = useState([]); // rate panna request ids
   const [message, setMessage] = useState("");
+  const [highlightId, setHighlightId] = useState(targetId);
+  const scrolledFor = useRef(null);
 
   const load = async (first = false) => {
     try {
@@ -50,13 +59,14 @@ export default function Requests() {
       ]);
       setMine(m.data);
       setReceived(r.data);
-      // first load la received empty, mine la data irundha My Requests tab open aagum
-      if (first && r.data.length === 0 && m.data.length > 0) setTab("mine");
+      // notification link illama vandha, received empty + mine la data irundha mine tab
+      if (first && !targetTab && r.data.length === 0 && m.data.length > 0) {
+        setTab("mine");
+      }
     } catch (err) {
       setMessage(err.response?.data?.message || "Requests load aagala");
     }
 
-    // ratings fail aanaalum cards theriyanum
     try {
       const rt = await api.get("/ratings/mine");
       setRated(rt.data.map((x) => x.request));
@@ -67,7 +77,45 @@ export default function Requests() {
 
   useEffect(() => {
     load(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // pudhu notification click panna tab + highlight maaranum
+  useEffect(() => {
+    if (targetTab) setTab(targetTab);
+    setHighlightId(targetId);
+  }, [targetTab, targetId]);
+
+  // highlight irukkum pothu, vera edhavathu idathula click panna highlight poidum
+  useEffect(() => {
+    if (!highlightId) return;
+
+    const clear = (e) => {
+      // notification bell click ah ignore pannu
+      if (e.target.closest && e.target.closest("[data-notif]")) return;
+      setHighlightId(null);
+    };
+
+    // notification click ah vandha same click ah catch pannaama irukka, konjam delay
+    const timer = setTimeout(
+      () => document.addEventListener("click", clear),
+      0,
+    );
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("click", clear);
+    };
+  }, [highlightId]);
+
+  // antha card ku scroll
+  useEffect(() => {
+    if (!targetId || scrolledFor.current === targetId + tab) return;
+    const el = document.getElementById(`req-${targetId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      scrolledFor.current = targetId + tab;
+    }
+  }, [targetId, tab, mine, received]);
 
   const act = async (id, action) => {
     try {
@@ -101,55 +149,69 @@ export default function Requests() {
       {list.length === 0 && <p>Requests edhuvum illa.</p>}
 
       <div style={{ display: "grid", gap: 12 }}>
-        {list.map((r) => (
-          <div
-            key={r._id}
-            style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12 }}
-          >
-            <h3>{r.listing?.title}</h3>
-            <p>
-              Status: <strong>{r.status}</strong>
-            </p>
-            <p>Message: {r.message}</p>
-
-            {tab === "received" ? (
-              <>
-                <p>
-                  Buyer: {r.buyer?.name}{" "}
-                  {r.buyer?.phone && `(${r.buyer.phone})`}
-                </p>
-                {r.status === "pending" && (
-                  <>
-                    <button onClick={() => act(r._id, "accept")}>Accept</button>{" "}
-                    <button onClick={() => act(r._id, "reject")}>Reject</button>
-                  </>
-                )}
-                {r.status === "accepted" && (
-                  <button onClick={() => act(r._id, "pickup")}>
-                    Mark picked up
-                  </button>
-                )}
-                {r.status === "picked_up" && (
-                  <button onClick={() => act(r._id, "complete")}>
-                    Mark completed
-                  </button>
-                )}
-              </>
-            ) : (
+        {list.map((r) => {
+          const highlighted = r._id === highlightId;
+          return (
+            <div
+              key={r._id}
+              id={`req-${r._id}`}
+              style={{
+                border: highlighted ? "2px solid #2563eb" : "1px solid #ccc",
+                background: highlighted ? "#eef6ff" : "transparent",
+                borderRadius: 8,
+                padding: 12,
+                transition: "background 0.3s, border 0.3s",
+              }}
+            >
+              <h3>{r.listing?.title}</h3>
               <p>
-                Seller: {r.seller?.name}{" "}
-                {r.seller?.phone && `(${r.seller.phone})`}
+                Status: <strong>{r.status}</strong>
               </p>
-            )}
+              <p>Message: {r.message}</p>
 
-            {r.status === "completed" &&
-              (rated.includes(r._id) ? (
-                <p>✅ Neenga already rate pannitteenga</p>
+              {tab === "received" ? (
+                <>
+                  <p>
+                    Buyer: {r.buyer?.name}{" "}
+                    {r.buyer?.phone && `(${r.buyer.phone})`}
+                  </p>
+                  {r.status === "pending" && (
+                    <>
+                      <button onClick={() => act(r._id, "accept")}>
+                        Accept
+                      </button>{" "}
+                      <button onClick={() => act(r._id, "reject")}>
+                        Reject
+                      </button>
+                    </>
+                  )}
+                  {r.status === "accepted" && (
+                    <button onClick={() => act(r._id, "pickup")}>
+                      Mark picked up
+                    </button>
+                  )}
+                  {r.status === "picked_up" && (
+                    <button onClick={() => act(r._id, "complete")}>
+                      Mark completed
+                    </button>
+                  )}
+                </>
               ) : (
-                <RateForm requestId={r._id} onDone={load} />
-              ))}
-          </div>
-        ))}
+                <p>
+                  Seller: {r.seller?.name}{" "}
+                  {r.seller?.phone && `(${r.seller.phone})`}
+                </p>
+              )}
+
+              {r.status === "completed" &&
+                (rated.includes(r._id) ? (
+                  <p>✅ Neenga already rate pannitteenga</p>
+                ) : (
+                  <RateForm requestId={r._id} onDone={load} />
+                ))}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
