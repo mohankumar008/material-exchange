@@ -5,6 +5,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Listings from "./pages/Listings";
 import CreateListing from "./pages/CreateListing";
+import Requests from "./pages/Requests";
 
 function Protected({ children }) {
   const { user } = useAuth();
@@ -38,6 +39,14 @@ export default function App() {
       />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route
+        path="/requests"
+        element={
+          <Protected>
+            <Requests />
+          </Protected>
+        }
+      />
     </Routes>
   );
 }

@@ -23,6 +23,7 @@ export default function Navbar() {
       <strong>Material Exchange</strong>
       <Link to="/">Listings</Link>
       <Link to="/create">Add Listing</Link>
+      <Link to="/requests">Requests</Link>
       <span style={{ marginLeft: "auto" }}>Hi, {user?.name}</span>
       <button onClick={handleLogout}>Logout</button>
     </nav>
