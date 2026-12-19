@@ -24,6 +24,7 @@ export default function Navbar() {
       <Link to="/">Listings</Link>
       <Link to="/create">Add Listing</Link>
       <Link to="/requests">Requests</Link>
+      <Link to="/dashboard">Dashboard</Link>
       <span style={{ marginLeft: "auto" }}>Hi, {user?.name}</span>
       <button onClick={handleLogout}>Logout</button>
     </nav>

@@ -1,4 +1,5 @@
 const Listing = require("../models/Listing");
+const mongoose = require("mongoose");
 
 exports.createListing = async (req, res) => {
   try {
@@ -73,5 +74,32 @@ exports.getListing = async (req, res) => {
     res.json(listing);
   } catch (err) {
     res.status(400).json({ message: "Invalid id" });
+  }
+};
+exports.getMyStats = async (req, res) => {
+  try {
+    const sellerId = new mongoose.Types.ObjectId(req.userId);
+
+    const byStatus = await Listing.aggregate([
+      { $match: { seller: sellerId } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
+    ]);
+
+    const diverted = await Listing.aggregate([
+      { $match: { seller: sellerId, status: "completed" } },
+      {
+        $group: {
+          _id: "$unit",
+          total: { $sum: "$quantity" },
+          listings: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const totalListings = byStatus.reduce((sum, s) => sum + s.count, 0);
+
+    res.json({ totalListings, byStatus, diverted });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
