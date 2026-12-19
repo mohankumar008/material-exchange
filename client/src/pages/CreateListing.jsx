@@ -39,7 +39,7 @@ export default function CreateListing() {
     setForm({ ...form, [e.target.name]: e.target.value });
 
   const useMyLocation = () => {
-    setLocMsg("Location edukkuren...");
+    setLocMsg("Getting your location...");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setForm((f) => ({
@@ -50,13 +50,13 @@ export default function CreateListing() {
         const acc = Math.round(pos.coords.accuracy);
         setLocMsg(
           acc > 1000
-            ? `Approximate location (±${acc} m). Map la click panni sari pannunga.`
-            : `Current location set aagiduchu (±${acc} m)`,
+            ? `Approximate location (±${acc} m). Click on the map to correct it.`
+            : `Current location set (±${acc} m)`,
         );
       },
       () =>
         setLocMsg(
-          "Location kidaikkala. Map la click pannunga or type pannunga.",
+          "Couldn't get your location. Click on the map or type the coordinates.",
         ),
       { enableHighAccuracy: true, timeout: 10000 },
     );
@@ -86,7 +86,7 @@ export default function CreateListing() {
       <div className="page-head">
         <div>
           <h2>Add Listing</h2>
-          <p>Unga leftover material ah oru listing ah post pannunga</p>
+          <p>Post your leftover material as a listing</p>
         </div>
       </div>
 
@@ -191,7 +191,7 @@ export default function CreateListing() {
               value={form.price}
               onChange={handleChange}
             />
-            <span className="hint">0 kuduthaa "Free" nu kaattum</span>
+            <span className="hint">Enter 0 to list it as &quot;Free&quot;</span>
           </div>
 
           <div className="field">
@@ -266,8 +266,8 @@ export default function CreateListing() {
               />
             </div>
             <span className="hint">
-              Map la click panni exact idam pick pannalaam, or lat/lng ah type
-              pannalaam.
+              Click on the map to pick the exact spot, or type the latitude and
+              longitude.
             </span>
           </fieldset>
 
@@ -281,9 +281,7 @@ export default function CreateListing() {
               onChange={(e) => setFiles(e.target.files)}
             />
             {files.length > 0 && (
-              <span className="hint">
-                {files.length} photo(s) select aagiduchu
-              </span>
+              <span className="hint">{files.length} photo(s) selected</span>
             )}
           </div>
 

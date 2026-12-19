@@ -2,7 +2,7 @@ const Request = require("../models/Request");
 const Listing = require("../models/Listing");
 const notify = require("../utils/notify");
 
-// Buyer: request anuppu
+// Buyer: send a request
 exports.createRequest = async (req, res) => {
   try {
     const { listingId, message } = req.body;
@@ -29,10 +29,10 @@ exports.createRequest = async (req, res) => {
     listing.status = "requested";
     await listing.save();
 
-    // seller ku: Received tab, antha request
+    // Notify the seller: Received tab, this request
     await notify(
       listing.seller,
-      `Pudhu request vandhirukku: "${listing.title}"`,
+      `New request received for "${listing.title}"`,
       `/requests?tab=received&id=${request._id}`,
     );
 
@@ -46,7 +46,7 @@ exports.createRequest = async (req, res) => {
   }
 };
 
-// Buyer: en requests
+// Buyer: my requests
 exports.myRequests = async (req, res) => {
   const requests = await Request.find({ buyer: req.userId })
     .populate("listing", "title images status")
@@ -55,7 +55,7 @@ exports.myRequests = async (req, res) => {
   res.json(requests);
 };
 
-// Seller: vandha requests
+// Seller: requests received
 exports.receivedRequests = async (req, res) => {
   const requests = await Request.find({ seller: req.userId })
     .populate("listing", "title images status")
@@ -64,7 +64,7 @@ exports.receivedRequests = async (req, res) => {
   res.json(requests);
 };
 
-// helper: request seller ku sondhamaa nu check
+// Helper: make sure the request belongs to the logged-in seller
 const getSellerRequest = async (req, res) => {
   const request = await Request.findById(req.params.id);
   if (!request) {
@@ -96,7 +96,7 @@ exports.acceptRequest = async (req, res) => {
       { new: true },
     );
 
-    // matha pending requests ellam reject
+    // Reject all other pending requests for this listing
     const others = await Request.find({
       listing: request.listing,
       _id: { $ne: request._id },
@@ -107,17 +107,17 @@ exports.acceptRequest = async (req, res) => {
       { status: "rejected" },
     );
 
-    // accept aana buyer ku
+    // Notify the accepted buyer
     await notify(
       request.buyer,
-      `Unga request accept aagiduchu: "${listing.title}"`,
+      `Your request was accepted: "${listing.title}"`,
       `/requests?tab=mine&id=${request._id}`,
     );
-    // reject aana matha buyers ku
+    // Notify the other buyers who were rejected
     for (const o of others) {
       await notify(
         o.buyer,
-        `Unga request reject aagiduchu: "${listing.title}"`,
+        `Your request was rejected: "${listing.title}"`,
         `/requests?tab=mine&id=${o._id}`,
       );
     }
@@ -140,7 +140,7 @@ exports.rejectRequest = async (req, res) => {
     request.status = "rejected";
     await request.save();
 
-    // vera pending illana listing marubadiyum available
+    // If no other pending requests remain, make the listing available again
     const stillPending = await Request.exists({
       listing: request.listing,
       status: "pending",
@@ -151,7 +151,7 @@ exports.rejectRequest = async (req, res) => {
     const listing = await Listing.findById(request.listing).select("title");
     await notify(
       request.buyer,
-      `Unga request reject aagiduchu: "${listing?.title}"`,
+      `Your request was rejected: "${listing?.title}"`,
       `/requests?tab=mine&id=${request._id}`,
     );
 
@@ -180,7 +180,7 @@ exports.markPickedUp = async (req, res) => {
     );
     await notify(
       request.buyer,
-      `Material picked up nu mark aagiduchu: "${listing.title}"`,
+      `Marked as picked up: "${listing.title}"`,
       `/requests?tab=mine&id=${request._id}`,
     );
 
@@ -207,7 +207,7 @@ exports.markCompleted = async (req, res) => {
     );
     await notify(
       request.buyer,
-      `Exchange complete aagiduchu: "${listing.title}". Rate pannalaam!`,
+      `Exchange completed: "${listing.title}". You can rate it now!`,
       `/requests?tab=mine&id=${request._id}`,
     );
 

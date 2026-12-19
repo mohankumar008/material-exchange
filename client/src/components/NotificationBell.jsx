@@ -14,13 +14,13 @@ export default function NotificationBell() {
       setItems(data.items);
       setUnread(data.unread);
     } catch {
-      // network fail aana silent ah ignore
+      // Ignore network errors silently
     }
   };
 
   useEffect(() => {
     load();
-    // panel open la irukkum pothu refresh pannaadhu, list maaraama irukka
+    // Don't refresh while the panel is open, so the list doesn't change under the user
     const id = setInterval(() => {
       if (!open) load();
     }, 15000);
@@ -29,7 +29,7 @@ export default function NotificationBell() {
 
   const closePanel = () => {
     setOpen(false);
-    setItems([]); // padicha notifications list la irundhu maraiyum
+    setItems([]); // Read notifications disappear from the list
   };
 
   const toggle = async () => {
@@ -37,7 +37,7 @@ export default function NotificationBell() {
       closePanel();
       return;
     }
-    await load(); // latest unread edu
+    await load(); // Fetch the latest unread notifications
     setOpen(true);
     try {
       await api.patch("/notifications/read-all");
@@ -75,7 +75,7 @@ export default function NotificationBell() {
         <div className="notif-panel">
           <div className="notif-head">Notifications</div>
           {items.length === 0 && (
-            <div className="notif-empty">Notifications edhuvum illa.</div>
+            <div className="notif-empty">No new notifications.</div>
           )}
           {items.map((n) => (
             <div

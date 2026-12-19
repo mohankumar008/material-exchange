@@ -16,7 +16,7 @@ function ClickHandler({ onPick }) {
   return null;
 }
 
-// lat/lng maarina map antha idathuku move aagum
+// Move the map when lat/lng changes
 function Recenter({ lat, lng }) {
   const map = useMap();
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function LocationPicker({ lat, lng, onPick }) {
 
   return (
     <MapContainer
-      center={hasPoint ? [lat, lng] : [11.1271, 78.6569]} // Tamil Nadu center
+      center={hasPoint ? [lat, lng] : [11.1271, 78.6569]} // Centre of Tamil Nadu
       zoom={hasPoint ? 13 : 7}
       style={{ height: 300, width: "100%" }}
     >

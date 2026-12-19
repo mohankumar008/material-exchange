@@ -1,6 +1,6 @@
 const Notification = require("../models/Notification");
 
-// unread notifications mattum
+// Unread notifications only
 exports.getMine = async (req, res) => {
   const items = await Notification.find({ user: req.userId, read: false })
     .sort("-createdAt")

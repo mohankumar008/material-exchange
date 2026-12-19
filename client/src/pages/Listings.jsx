@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import { useToast } from "../context/ToastContext";
 import ListingsMap from "../components/ListingsMap";
 
 const CATEGORIES = [
@@ -15,19 +16,28 @@ const CATEGORIES = [
 ];
 const CONDITIONS = ["new", "like-new", "used"];
 
+const REQUEST_LABELS = {
+  pending: "Requested",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  picked_up: "Picked up",
+  completed: "Completed",
+};
+
 const imgSrc = (path) =>
   path.startsWith("http") ? path : import.meta.env.VITE_API_URL + path;
 
 export default function Listings() {
   const { user } = useAuth();
+  const toast = useToast();
   const [listings, setListings] = useState([]);
+  const [myReq, setMyReq] = useState({}); // { listingId: requestStatus }
   const [filters, setFilters] = useState({
     category: "",
     condition: "",
     maxKm: 50,
   });
   const [coords, setCoords] = useState(null); // { lat, lng }
-  const [message, setMessage] = useState(null); // { type, text }
   const [view, setView] = useState("list");
 
   const fetchListings = async () => {
@@ -43,10 +53,28 @@ export default function Listings() {
     setListings(data);
   };
 
+  // Listings I have already requested (the button should show "Requested")
+  const fetchMyRequests = async () => {
+    try {
+      const { data } = await api.get("/requests/mine");
+      const map = {};
+      data.forEach((r) => {
+        if (r.listing?._id) map[r.listing._id] = r.status;
+      });
+      setMyReq(map);
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     fetchListings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters, coords]);
+
+  useEffect(() => {
+    fetchMyRequests();
+  }, []);
 
   const handleChange = (e) =>
     setFilters({ ...filters, [e.target.name]: e.target.value });
@@ -55,22 +83,43 @@ export default function Listings() {
     navigator.geolocation.getCurrentPosition(
       (pos) =>
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      () =>
-        setMessage({ type: "error", text: "Location permission kudukkala" }),
+      () => toast("Location permission was denied", "error"),
     );
   };
 
   const requestListing = async (id) => {
     try {
       await api.post("/requests", { listingId: id, message: "Interested" });
-      setMessage({ type: "success", text: "Request anuppiyaachu!" });
+      setMyReq((prev) => ({ ...prev, [id]: "pending" }));
+      toast("Request sent! The seller will be notified.");
       fetchListings();
     } catch (err) {
-      setMessage({
-        type: "error",
-        text: err.response?.data?.message || "Request failed",
-      });
+      const msg = err.response?.data?.message || "Request failed";
+      if (msg.includes("already requested")) {
+        setMyReq((prev) => ({ ...prev, [id]: prev[id] || "pending" }));
+      }
+      toast(msg, "error");
     }
+  };
+
+  const requestButton = (l) => {
+    if (l.seller?._id === user.id) return null;
+    const status = myReq[l._id];
+    if (status) {
+      return (
+        <button className="btn-requested btn-sm" disabled>
+          {REQUEST_LABELS[status] || "Requested"}
+        </button>
+      );
+    }
+    return (
+      <button
+        className="btn-primary btn-sm"
+        onClick={() => requestListing(l._id)}
+      >
+        Request
+      </button>
+    );
   };
 
   return (
@@ -78,7 +127,7 @@ export default function Listings() {
       <div className="page-head">
         <div>
           <h2>Available Materials</h2>
-          <p>Unga area la irukkura leftover construction materials</p>
+          <p>Leftover construction materials near you</p>
         </div>
         <div className="segmented">
           <button onClick={() => setView("list")} disabled={view === "list"}>
@@ -138,22 +187,11 @@ export default function Listings() {
         </button>
       </div>
 
-      {message && (
-        <div
-          className={
-            "alert " +
-            (message.type === "error" ? "alert-error" : "alert-success")
-          }
-        >
-          {message.text}
-        </div>
-      )}
-
       {listings.length === 0 && (
         <div className="empty">
           {coords
-            ? `${filters.maxKm} km kulla listings illa. Radius athigapaduthunga or "Clear location" click pannunga.`
-            : "Listings edhuvum illa."}
+            ? `No listings within ${filters.maxKm} km. Increase the radius or click "Clear location".`
+            : "No listings found."}
         </div>
       )}
 
@@ -163,6 +201,7 @@ export default function Listings() {
           userCoords={coords}
           onRequest={requestListing}
           currentUserId={user.id}
+          requestStatus={myReq}
         />
       ) : (
         <div className="listing-grid">
@@ -208,14 +247,7 @@ export default function Listings() {
                     {l.seller?.ratingCount > 0 &&
                       ` ⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
                   </span>
-                  {l.seller?._id !== user.id && (
-                    <button
-                      className="btn-primary btn-sm"
-                      onClick={() => requestListing(l._id)}
-                    >
-                      Request
-                    </button>
-                  )}
+                  {requestButton(l)}
                 </div>
               </div>
             </div>

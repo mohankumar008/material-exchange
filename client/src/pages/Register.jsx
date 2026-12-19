@@ -88,7 +88,7 @@ export default function Register() {
         </form>
 
         <p className="auth-foot">
-          Already account irukka? <Link to="/login">Login</Link>
+          Already have an account? <Link to="/login">Login</Link>
         </p>
       </div>
     </div>

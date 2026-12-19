@@ -62,7 +62,7 @@ export default function Login() {
         </form>
 
         <p className="auth-foot">
-          Account illaya? <Link to="/register">Register</Link>
+          Don&apos;t have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </div>

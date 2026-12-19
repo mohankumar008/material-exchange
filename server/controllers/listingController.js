@@ -51,7 +51,7 @@ exports.getListings = async (req, res) => {
     let listings;
 
     if (lat && lng) {
-      // $geoNear: nearest first + distanceMeters kooda tharum
+      // $geoNear: nearest first, and also returns distanceMeters
       listings = await Listing.aggregate([
         {
           $geoNear: {

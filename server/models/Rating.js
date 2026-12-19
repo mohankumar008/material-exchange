@@ -15,7 +15,7 @@ const ratingSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// oru request ku oru aal oru thadava thaan rate pannalaam
+// A user can rate a request only once
 ratingSchema.index({ request: 1, from: 1 }, { unique: true });
 
 module.exports = mongoose.model("Rating", ratingSchema);

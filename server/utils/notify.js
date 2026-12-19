@@ -1,6 +1,6 @@
 const Notification = require("../models/Notification");
 
-// notification fail aanaalum main flow break aaga koodathu
+// A notification failure must never break the main flow
 module.exports = async (user, message, link = "/requests") => {
   try {
     await Notification.create({ user, message, link });

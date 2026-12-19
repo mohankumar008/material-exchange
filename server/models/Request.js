@@ -27,7 +27,7 @@ const requestSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// same buyer same listing ku rendu thadava request panna mudiyaadhu
+// The same buyer cannot request the same listing twice
 requestSchema.index({ listing: 1, buyer: 1 }, { unique: true });
 
 module.exports = mongoose.model("Request", requestSchema);

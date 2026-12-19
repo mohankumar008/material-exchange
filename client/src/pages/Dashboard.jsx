@@ -18,7 +18,7 @@ export default function Dashboard() {
       <div className="page-head">
         <div>
           <h2>My Impact</h2>
-          <p>Neenga landfill ku pogaama reuse panna materials</p>
+          <p>Materials you kept out of landfill through reuse</p>
         </div>
       </div>
 
@@ -40,7 +40,7 @@ export default function Dashboard() {
       <div className="card">
         <h3>Material diverted from waste</h3>
         {stats.diverted.length === 0 ? (
-          <p className="meta">Innum exchange complete aagala.</p>
+          <p className="meta">No completed exchanges yet.</p>
         ) : (
           <ul className="diverted-list">
             {stats.diverted.map((d) => (

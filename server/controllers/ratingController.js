@@ -12,9 +12,7 @@ exports.createRating = async (req, res) => {
     if (request.status !== "completed")
       return res
         .status(400)
-        .json({
-          message: "Exchange complete aana apuram thaan rate pannalaam",
-        });
+        .json({ message: "You can rate only after the exchange is completed" });
 
     const isBuyer = request.buyer.toString() === req.userId;
     const isSeller = request.seller.toString() === req.userId;
@@ -30,15 +28,8 @@ exports.createRating = async (req, res) => {
       stars: Number(stars),
       comment,
     });
-    const tab =
-      to.toString() === request.buyer.toString() ? "mine" : "received";
-    await notify(
-      to,
-      `Unga exchange ku ${stars}⭐ rating kidaichirukku`,
-      `/requests?tab=${tab}&id=${request._id}`,
-    );
 
-    // avg + count marubadiyum calculate panni user la save
+    // Recalculate the average and count, then save them on the user
     const agg = await Rating.aggregate([
       { $match: { to } },
       { $group: { _id: "$to", avg: { $avg: "$stars" }, count: { $sum: 1 } } },
@@ -48,6 +39,15 @@ exports.createRating = async (req, res) => {
       ratingCount: agg[0].count,
     });
 
+    // If the rated user is the buyer, link to My Requests; otherwise to Received
+    const tab =
+      to.toString() === request.buyer.toString() ? "mine" : "received";
+    await notify(
+      to,
+      `You received a ${stars}⭐ rating for your exchange`,
+      `/requests?tab=${tab}&id=${request._id}`,
+    );
+
     res.status(201).json(rating);
   } catch (err) {
     if (err.code === 11000)
@@ -56,7 +56,7 @@ exports.createRating = async (req, res) => {
   }
 };
 
-// naan kudutha ratings (requests page la "rated aagiduchaa" nu paarka)
+// Ratings I have given (used to show "already rated" on the Requests page)
 exports.myRatings = async (req, res) => {
   const ratings = await Rating.find({ from: req.userId }).select(
     "request stars",
