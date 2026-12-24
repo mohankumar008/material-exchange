@@ -1,7 +1,18 @@
 const Listing = require("../models/Listing");
 const mongoose = require("mongoose");
+const cloudinary = require("../config/cloudinary");
 
 const SELLER_FIELDS = "name phone ratingAvg ratingCount";
+
+// Upload a buffer to Cloudinary and return the result
+const uploadBuffer = (buffer) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "material-exchange" },
+      (err, result) => (err ? reject(err) : resolve(result)),
+    );
+    stream.end(buffer);
+  });
 
 exports.createListing = async (req, res) => {
   try {
@@ -20,7 +31,10 @@ exports.createListing = async (req, res) => {
     if (!lng || !lat)
       return res.status(400).json({ message: "Location (lng, lat) required" });
 
-    const images = (req.files || []).map((f) => `/uploads/${f.filename}`);
+    const uploaded = await Promise.all(
+      (req.files || []).map((f) => uploadBuffer(f.buffer)),
+    );
+    const images = uploaded.map((u) => u.secure_url);
 
     const listing = await Listing.create({
       seller: req.userId,

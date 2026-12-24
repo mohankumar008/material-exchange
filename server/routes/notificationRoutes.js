@@ -9,3 +9,4 @@ router.get("/", auth, getMine);
 router.patch("/read-all", auth, markAllRead);
 
 module.exports = router;
+
