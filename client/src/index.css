@@ -470,3 +470,18 @@ legend { padding: 0 6px; font-weight: 600; color: var(--primary); }
 @media (max-width: 720px) {
   .my-row { flex-direction: column; }
 }
+/* ---------- AI suggestion ---------- */
+.ai-suggest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: var(--primary-soft);
+  border: 1px solid #c9dcd1;
+  border-radius: 8px;
+  color: var(--primary);
+  font-size: 14px;
+}

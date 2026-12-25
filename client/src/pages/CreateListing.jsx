@@ -34,6 +34,8 @@ export default function CreateListing() {
   const [error, setError] = useState("");
   const [locMsg, setLocMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [suggestion, setSuggestion] = useState(null); // { category, title, confidence }
+  const [suggesting, setSuggesting] = useState(false);
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -60,6 +62,35 @@ export default function CreateListing() {
         ),
       { enableHighAccuracy: true, timeout: 10000 },
     );
+  };
+
+  // Ask the AI about the first photo. If it fails, the user just fills the form manually
+  const handleFiles = async (e) => {
+    const selected = e.target.files;
+    setFiles(selected);
+    setSuggestion(null);
+    if (!selected.length) return;
+
+    setSuggesting(true);
+    try {
+      const data = new FormData();
+      data.append("image", selected[0]);
+      const res = await api.post("/ai/suggest-category", data);
+      setSuggestion(res.data);
+    } catch (err) {
+      setSuggestion(null);
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  const applySuggestion = () => {
+    setForm((f) => ({
+      ...f,
+      category: suggestion.category,
+      title: f.title.trim() ? f.title : suggestion.title || f.title,
+    }));
+    setSuggestion(null);
   };
 
   const handleSubmit = async (e) => {
@@ -94,6 +125,49 @@ export default function CreateListing() {
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label htmlFor="images">Photos (max 5)</label>
+            <input
+              id="images"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleFiles}
+            />
+            {files.length > 0 && (
+              <span className="hint">{files.length} photo(s) selected</span>
+            )}
+
+            {suggesting && (
+              <div className="ai-suggest">Analysing your photo...</div>
+            )}
+            {suggestion && (
+              <div className="ai-suggest">
+                <span>
+                  ✨ AI suggests <strong>{suggestion.category}</strong>
+                  {suggestion.title && <> — &quot;{suggestion.title}&quot;</>}
+                  <small> ({suggestion.confidence} confidence)</small>
+                </span>
+                <span className="actions" style={{ marginTop: 0 }}>
+                  <button
+                    type="button"
+                    className="btn-primary btn-sm"
+                    onClick={applySuggestion}
+                  >
+                    Apply
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={() => setSuggestion(null)}
+                  >
+                    Dismiss
+                  </button>
+                </span>
+              </div>
+            )}
+          </div>
+
           <div className="field">
             <label htmlFor="title">Title</label>
             <input
@@ -270,20 +344,6 @@ export default function CreateListing() {
               longitude.
             </span>
           </fieldset>
-
-          <div className="field">
-            <label htmlFor="images">Photos (max 5)</label>
-            <input
-              id="images"
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => setFiles(e.target.files)}
-            />
-            {files.length > 0 && (
-              <span className="hint">{files.length} photo(s) selected</span>
-            )}
-          </div>
 
           <button
             type="submit"
