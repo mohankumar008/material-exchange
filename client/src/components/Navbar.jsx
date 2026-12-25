@@ -28,6 +28,9 @@ export default function Navbar() {
           <NavLink to="/create" className={linkClass}>
             Add Listing
           </NavLink>
+          <NavLink to="/my-listings" className={linkClass}>
+            My Listings
+          </NavLink>
           <NavLink to="/requests" className={linkClass}>
             Requests
           </NavLink>

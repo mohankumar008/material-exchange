@@ -37,13 +37,22 @@ export default function Listings() {
     condition: "",
     maxKm: 50,
   });
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [coords, setCoords] = useState(null); // { lat, lng }
   const [view, setView] = useState("list");
+
+  // Wait until the user stops typing before calling the API
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    return () => clearTimeout(t);
+  }, [search]);
 
   const fetchListings = async () => {
     const params = {};
     if (filters.category) params.category = filters.category;
     if (filters.condition) params.condition = filters.condition;
+    if (debouncedSearch.trim()) params.q = debouncedSearch.trim();
     if (coords) {
       params.lat = coords.lat;
       params.lng = coords.lng;
@@ -70,7 +79,7 @@ export default function Listings() {
   useEffect(() => {
     fetchListings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, coords]);
+  }, [filters, coords, debouncedSearch]);
 
   useEffect(() => {
     fetchMyRequests();
@@ -122,6 +131,9 @@ export default function Listings() {
     );
   };
 
+  const hasFilters =
+    filters.category || filters.condition || debouncedSearch.trim() || coords;
+
   return (
     <div>
       <div className="page-head">
@@ -140,6 +152,14 @@ export default function Listings() {
       </div>
 
       <div className="filters">
+        <input
+          className="search-input"
+          type="search"
+          placeholder="Search by title or description..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
         <select
           name="category"
           value={filters.category}
@@ -191,7 +211,9 @@ export default function Listings() {
         <div className="empty">
           {coords
             ? `No listings within ${filters.maxKm} km. Increase the radius or click "Clear location".`
-            : "No listings found."}
+            : hasFilters
+              ? "No listings match your search or filters."
+              : "No listings found."}
         </div>
       )}
 

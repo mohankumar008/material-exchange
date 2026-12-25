@@ -438,3 +438,35 @@ legend { padding: 0 6px; font-weight: 600; color: var(--primary); }
   color: var(--primary);
 }
 .btn-requested:disabled { opacity: 1; cursor: default; }
+/* ---------- Search ---------- */
+.search-input { flex: 1; min-width: 220px; }
+
+/* ---------- My listings ---------- */
+.my-list { display: grid; gap: 14px; }
+.my-row { display: flex; gap: 16px; align-items: flex-start; }
+.my-info { flex: 1; min-width: 0; }
+.thumb {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #ebe7dc;
+}
+.thumb-empty { display: grid; place-items: center; color: var(--muted); font-size: 12px; }
+
+/* ---------- Edit photos ---------- */
+.photo-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.photo-item { width: 96px; display: grid; gap: 6px; }
+.photo-item img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.photo-item.removing img { opacity: 0.3; }
+
+@media (max-width: 720px) {
+  .my-row { flex-direction: column; }
+}

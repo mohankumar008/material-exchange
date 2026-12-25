@@ -5,6 +5,8 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Listings from "./pages/Listings";
 import CreateListing from "./pages/CreateListing";
+import MyListings from "./pages/MyListings";
+import EditListing from "./pages/EditListing";
 import Requests from "./pages/Requests";
 import Dashboard from "./pages/Dashboard";
 
@@ -35,6 +37,22 @@ export default function App() {
         element={
           <Protected>
             <CreateListing />
+          </Protected>
+        }
+      />
+      <Route
+        path="/my-listings"
+        element={
+          <Protected>
+            <MyListings />
+          </Protected>
+        }
+      />
+      <Route
+        path="/listings/:id/edit"
+        element={
+          <Protected>
+            <EditListing />
           </Protected>
         }
       />
