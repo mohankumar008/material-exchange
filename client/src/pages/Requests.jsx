@@ -6,8 +6,17 @@ import { useToast } from "../context/ToastContext";
 const ACTION_MESSAGES = {
   accept: "Request accepted",
   reject: "Request rejected",
-  pickup: "Marked as picked up",
-  complete: "Exchange completed",
+  pickup: "Marked as handed over. Waiting for the buyer to confirm.",
+  complete: "Receipt confirmed. Exchange completed!",
+};
+
+// Friendlier label for the request status badge
+const STATUS_LABELS = {
+  pending: "pending",
+  accepted: "accepted",
+  rejected: "rejected",
+  picked_up: "handed over",
+  completed: "completed",
 };
 
 function RateForm({ requestId, onDone }) {
@@ -180,7 +189,7 @@ export default function Requests() {
             <div className="request-top">
               <h3>{r.listing?.title}</h3>
               <span className={"badge badge-" + r.status}>
-                {r.status.replace("_", " ")}
+                {STATUS_LABELS[r.status] || r.status}
               </span>
             </div>
 
@@ -192,46 +201,76 @@ export default function Requests() {
                   Buyer: {r.buyer?.name}{" "}
                   {r.buyer?.phone && `(${r.buyer.phone})`}
                 </p>
-                <div className="actions">
-                  {r.status === "pending" && (
-                    <>
+
+                {r.status === "pending" && (
+                  <div className="actions">
+                    <button
+                      className="btn-primary btn-sm"
+                      onClick={() => act(r._id, "accept")}
+                    >
+                      Accept
+                    </button>
+                    <button
+                      className="btn-danger btn-sm"
+                      onClick={() => act(r._id, "reject")}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+
+                {r.status === "accepted" && (
+                  <>
+                    <p className="hint" style={{ marginTop: 8 }}>
+                      Once the buyer has collected the material, mark it as
+                      handed over.
+                    </p>
+                    <div className="actions">
                       <button
                         className="btn-primary btn-sm"
-                        onClick={() => act(r._id, "accept")}
+                        onClick={() => act(r._id, "pickup")}
                       >
-                        Accept
+                        Mark handed over
                       </button>
-                      <button
-                        className="btn-danger btn-sm"
-                        onClick={() => act(r._id, "reject")}
-                      >
-                        Reject
-                      </button>
-                    </>
-                  )}
-                  {r.status === "accepted" && (
-                    <button
-                      className="btn-primary btn-sm"
-                      onClick={() => act(r._id, "pickup")}
-                    >
-                      Mark picked up
-                    </button>
-                  )}
-                  {r.status === "picked_up" && (
-                    <button
-                      className="btn-primary btn-sm"
-                      onClick={() => act(r._id, "complete")}
-                    >
-                      Mark completed
-                    </button>
-                  )}
-                </div>
+                    </div>
+                  </>
+                )}
+
+                {r.status === "picked_up" && (
+                  <p className="hint" style={{ marginTop: 8 }}>
+                    Waiting for the buyer to confirm that they received it.
+                  </p>
+                )}
               </>
             ) : (
-              <p className="meta">
-                Seller: {r.seller?.name}{" "}
-                {r.seller?.phone && `(${r.seller.phone})`}
-              </p>
+              <>
+                <p className="meta">
+                  Seller: {r.seller?.name}{" "}
+                  {r.seller?.phone && `(${r.seller.phone})`}
+                </p>
+
+                {r.status === "accepted" && (
+                  <p className="hint" style={{ marginTop: 8 }}>
+                    Accepted. Contact the seller to collect the material.
+                  </p>
+                )}
+
+                {r.status === "picked_up" && (
+                  <>
+                    <p className="hint" style={{ marginTop: 8 }}>
+                      The seller says the material was handed over to you.
+                    </p>
+                    <div className="actions">
+                      <button
+                        className="btn-primary btn-sm"
+                        onClick={() => act(r._id, "complete")}
+                      >
+                        Confirm received
+                      </button>
+                    </div>
+                  </>
+                )}
+              </>
             )}
 
             {r.status === "completed" &&

@@ -78,6 +78,20 @@ const getSellerRequest = async (req, res) => {
   return request;
 };
 
+// Helper: make sure the request belongs to the logged-in buyer
+const getBuyerRequest = async (req, res) => {
+  const request = await Request.findById(req.params.id);
+  if (!request) {
+    res.status(404).json({ message: "Request not found" });
+    return null;
+  }
+  if (request.buyer.toString() !== req.userId) {
+    res.status(403).json({ message: "Not allowed" });
+    return null;
+  }
+  return request;
+};
+
 exports.acceptRequest = async (req, res) => {
   try {
     const request = await getSellerRequest(req, res);
@@ -161,6 +175,7 @@ exports.rejectRequest = async (req, res) => {
   }
 };
 
+// Seller: "I have handed the material over"
 exports.markPickedUp = async (req, res) => {
   try {
     const request = await getSellerRequest(req, res);
@@ -178,9 +193,11 @@ exports.markPickedUp = async (req, res) => {
       { status: "picked_up" },
       { new: true },
     );
+
+    // Ask the buyer to confirm receipt
     await notify(
       request.buyer,
-      `Marked as picked up: "${listing.title}"`,
+      `The seller marked "${listing.title}" as handed over. Please confirm that you received it.`,
       `/requests?tab=mine&id=${request._id}`,
     );
 
@@ -190,12 +207,17 @@ exports.markPickedUp = async (req, res) => {
   }
 };
 
+// Buyer: "I have received the material" (completes the exchange)
 exports.markCompleted = async (req, res) => {
   try {
-    const request = await getSellerRequest(req, res);
+    const request = await getBuyerRequest(req, res);
     if (!request) return;
     if (request.status !== "picked_up")
-      return res.status(400).json({ message: "Must be picked up first" });
+      return res
+        .status(400)
+        .json({
+          message: "The seller must mark the material as handed over first",
+        });
 
     request.status = "completed";
     await request.save();
@@ -205,10 +227,12 @@ exports.markCompleted = async (req, res) => {
       { status: "completed" },
       { new: true },
     );
+
+    // Tell the seller the exchange is finished
     await notify(
-      request.buyer,
-      `Exchange completed: "${listing.title}". You can rate it now!`,
-      `/requests?tab=mine&id=${request._id}`,
+      request.seller,
+      `The buyer confirmed receipt: "${listing.title}". Exchange completed. You can rate it now!`,
+      `/requests?tab=received&id=${request._id}`,
     );
 
     res.json(request);
