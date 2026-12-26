@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 import LocationPicker from "../components/LocationPicker";
+import { resizeImage } from "../utils/resizeImage";
 
 const CATEGORIES = [
   "tiles",
@@ -36,6 +37,7 @@ export default function CreateListing() {
   const [submitting, setSubmitting] = useState(false);
   const [suggestion, setSuggestion] = useState(null); // { category, title, confidence }
   const [suggesting, setSuggesting] = useState(false);
+  const [aiNote, setAiNote] = useState("");
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -69,16 +71,22 @@ export default function CreateListing() {
     const selected = e.target.files;
     setFiles(selected);
     setSuggestion(null);
+    setAiNote("");
     if (!selected.length) return;
 
     setSuggesting(true);
     try {
+      // Only the copy sent to the AI is shrunk; the original photos are uploaded as they are
+      const small = await resizeImage(selected[0]);
       const data = new FormData();
-      data.append("image", selected[0]);
+      data.append("image", small, "photo.jpg");
       const res = await api.post("/ai/suggest-category", data);
       setSuggestion(res.data);
-    } catch (err) {
+    } catch {
       setSuggestion(null);
+      setAiNote(
+        "AI suggestions are busy right now. Please choose the category manually.",
+      );
     } finally {
       setSuggesting(false);
     }
@@ -166,6 +174,7 @@ export default function CreateListing() {
                 </span>
               </div>
             )}
+            {aiNote && <span className="hint">{aiNote}</span>}
           </div>
 
           <div className="field">
