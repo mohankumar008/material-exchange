@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../api";
 import LocationPicker from "../components/LocationPicker";
 import { resizeImage } from "../utils/resizeImage";
+import Select from "../components/Select";
 
 const CATEGORIES = [
   "tiles",
@@ -204,7 +205,7 @@ export default function CreateListing() {
           <div className="form-row">
             <div className="field">
               <label htmlFor="category">Category</label>
-              <select
+              <Select
                 id="category"
                 name="category"
                 value={form.category}
@@ -215,11 +216,11 @@ export default function CreateListing() {
                     {o}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="field">
               <label htmlFor="condition">Condition</label>
-              <select
+              <Select
                 id="condition"
                 name="condition"
                 value={form.condition}
@@ -230,7 +231,7 @@ export default function CreateListing() {
                     {o}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -249,7 +250,7 @@ export default function CreateListing() {
             </div>
             <div className="field">
               <label htmlFor="unit">Unit</label>
-              <select
+              <Select
                 id="unit"
                 name="unit"
                 value={form.unit}
@@ -260,7 +261,7 @@ export default function CreateListing() {
                     {o}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 

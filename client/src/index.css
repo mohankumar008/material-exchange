@@ -578,8 +578,90 @@ legend { padding: 0 6px; font-weight: 600; color: var(--primary); }
   }
 }
 
-/* Romba chinna phones */
+/* Too small phones */
 @media (max-width: 400px) {
   .brand { font-size: 17px; gap: 8px; }
   .brand-mark { width: 28px; height: 28px; font-size: 12px; }
+}
+
+/* ---------- Custom select ---------- */
+.select { position: relative; display: inline-block; }
+.field .select { display: block; width: 100%; }
+
+.select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+.select-trigger:hover:not(:disabled) {
+  background: #fff;
+  border-color: var(--primary);
+  color: var(--text);
+}
+.select.open .select-trigger,
+.select-trigger:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(31, 77, 58, 0.15);
+  outline: none;
+}
+.select-chevron { flex: none; color: var(--muted); transition: transform 0.15s; }
+.select.open .select-chevron { transform: rotate(180deg); color: var(--primary); }
+.select-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.select-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 28px));
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 30px rgba(16, 24, 40, 0.16);
+  animation: select-in 0.12s ease-out;
+}
+.select-panel.up { top: auto; bottom: calc(100% + 6px); }
+.select-panel.right { left: auto; right: 0; }
+
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--text);
+}
+.select-option.active { background: var(--primary-soft); }
+.select-option.selected { color: var(--primary); font-weight: 600; }
+.select-option.disabled { opacity: 0.45; cursor: not-allowed; }
+
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 720px) {
+  .select-trigger { font-size: 16px; min-height: 42px; }
+  .select-option { padding: 12px 10px; font-size: 16px; }
+  .filters .select { flex: 1 1 calc(50% - 5px); min-width: 0; }
+  .rate-box .select { flex: 1 1 100%; width: 100%; }
 }

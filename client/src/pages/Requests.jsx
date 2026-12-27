@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api from "../api";
 import { useToast } from "../context/ToastContext";
+import Select from "../components/Select";
 
 const ACTION_MESSAGES = {
   accept: "Request accepted",
@@ -36,13 +37,13 @@ function RateForm({ requestId, onDone }) {
 
   return (
     <div className="rate-box">
-      <select value={stars} onChange={(e) => setStars(Number(e.target.value))}>
+      <Select value={stars} onChange={(e) => setStars(Number(e.target.value))}>
         {[5, 4, 3, 2, 1].map((s) => (
           <option key={s} value={s}>
             {"⭐".repeat(s)} ({s})
           </option>
         ))}
-      </select>
+      </Select>
       <input
         placeholder="Comment (optional)"
         value={comment}

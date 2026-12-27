@@ -3,6 +3,7 @@ import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import ListingsMap from "../components/ListingsMap";
+import Select from "../components/Select";
 
 const CATEGORIES = [
   "tiles",
@@ -160,7 +161,7 @@ export default function Listings() {
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <select
+        <Select
           name="category"
           value={filters.category}
           onChange={handleChange}
@@ -171,9 +172,9 @@ export default function Listings() {
               {c}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select
+        <Select
           name="condition"
           value={filters.condition}
           onChange={handleChange}
@@ -184,19 +185,19 @@ export default function Listings() {
               {c}
             </option>
           ))}
-        </select>
+        </Select>
 
         <span className="spacer" />
 
         {coords && (
           <>
-            <select name="maxKm" value={filters.maxKm} onChange={handleChange}>
+            <Select name="maxKm" value={filters.maxKm} onChange={handleChange}>
               {[5, 10, 25, 50, 100].map((k) => (
                 <option key={k} value={k}>
                   Within {k} km
                 </option>
               ))}
-            </select>
+            </Select>
             <button className="btn-outline" onClick={() => setCoords(null)}>
               Clear location
             </button>
