@@ -665,3 +665,13 @@ legend { padding: 0 6px; font-weight: 600; color: var(--primary); }
   .filters .select { flex: 1 1 calc(50% - 5px); min-width: 0; }
   .rate-box .select { flex: 1 1 100%; width: 100%; }
 }
+/* ---------- Price filter ---------- */
+.price-filter { display: flex; align-items: center; gap: 8px; }
+.price-filter .select { min-width: 150px; }
+.price-input { width: 120px; }
+
+@media (max-width: 720px) {
+  .filters .price-filter { flex: 1 1 100%; }
+  .filters .price-filter .select { flex: 1 1 50%; min-width: 0; }
+  .filters .price-filter .price-input { flex: 1 1 50%; width: auto; min-width: 0; }
+}

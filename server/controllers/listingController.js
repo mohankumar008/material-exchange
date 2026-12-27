@@ -15,6 +15,9 @@ const EDITABLE_FIELDS = [
   "address",
 ];
 
+// Price filter operators. Equal is the default
+const PRICE_OPERATORS = { eq: "$eq", gt: "$gt", lt: "$lt" };
+
 // Upload a buffer to Cloudinary and return the result
 const uploadBuffer = (buffer) =>
   new Promise((resolve, reject) => {
@@ -92,15 +95,23 @@ exports.createListing = async (req, res) => {
 
 exports.getListings = async (req, res) => {
   try {
-    const { category, condition, lat, lng, maxKm, q } = req.query;
+    const { category, condition, lat, lng, maxKm, q, priceOp, price } =
+      req.query;
     const match = { status: { $in: ["available", "requested"] } };
     if (category) match.category = category;
     if (condition) match.condition = condition;
 
-    // Search by title or description
+    // Search by title or category only
     if (q && q.trim()) {
       const rx = new RegExp(escapeRegex(q.trim()), "i");
-      match.$or = [{ title: rx }, { description: rx }];
+      match.$or = [{ title: rx }, { category: rx }];
+    }
+
+    // Price filter: only applied when an amount is given.
+    // If no operator is chosen, it defaults to "equal to".
+    if (price !== undefined && price !== "" && !Number.isNaN(Number(price))) {
+      const operator = PRICE_OPERATORS[priceOp] || PRICE_OPERATORS.eq;
+      match.price = { [operator]: Number(price) };
     }
 
     let listings;

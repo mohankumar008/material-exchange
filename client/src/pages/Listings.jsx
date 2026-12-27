@@ -17,11 +17,18 @@ const CATEGORIES = [
 ];
 const CONDITIONS = ["new", "like-new", "used"];
 
+// "eq" is the default operator
+const PRICE_OPS = [
+  { value: "eq", label: "Equal to" },
+  { value: "gt", label: "Greater than" },
+  { value: "lt", label: "Less than" },
+];
+
 const REQUEST_LABELS = {
   pending: "Requested",
   accepted: "Accepted",
   rejected: "Rejected",
-  picked_up: "Picked up",
+  picked_up: "Handed over",
   completed: "Completed",
 };
 
@@ -39,21 +46,32 @@ export default function Listings() {
     maxKm: 50,
   });
   const [search, setSearch] = useState("");
+  const [priceOp, setPriceOp] = useState("eq");
+  const [priceValue, setPriceValue] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [debouncedPrice, setDebouncedPrice] = useState("");
   const [coords, setCoords] = useState(null); // { lat, lng }
   const [view, setView] = useState("list");
 
   // Wait until the user stops typing before calling the API
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setDebouncedPrice(priceValue);
+    }, 400);
     return () => clearTimeout(t);
-  }, [search]);
+  }, [search, priceValue]);
 
   const fetchListings = async () => {
     const params = {};
     if (filters.category) params.category = filters.category;
     if (filters.condition) params.condition = filters.condition;
     if (debouncedSearch.trim()) params.q = debouncedSearch.trim();
+    // Price filter applies only when an amount is entered
+    if (debouncedPrice !== "") {
+      params.priceOp = priceOp;
+      params.price = debouncedPrice;
+    }
     if (coords) {
       params.lat = coords.lat;
       params.lng = coords.lng;
@@ -80,7 +98,7 @@ export default function Listings() {
   useEffect(() => {
     fetchListings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, coords, debouncedSearch]);
+  }, [filters, coords, debouncedSearch, debouncedPrice, priceOp]);
 
   useEffect(() => {
     fetchMyRequests();
@@ -132,8 +150,17 @@ export default function Listings() {
     );
   };
 
+  const clearPrice = () => {
+    setPriceValue("");
+    setPriceOp("eq");
+  };
+
   const hasFilters =
-    filters.category || filters.condition || debouncedSearch.trim() || coords;
+    filters.category ||
+    filters.condition ||
+    debouncedSearch.trim() ||
+    debouncedPrice !== "" ||
+    coords;
 
   return (
     <div>
@@ -156,7 +183,7 @@ export default function Listings() {
         <input
           className="search-input"
           type="search"
-          placeholder="Search by title or description..."
+          placeholder="Search by title or category..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -187,6 +214,34 @@ export default function Listings() {
           ))}
         </Select>
 
+        <div className="price-filter">
+          <Select
+            name="priceOp"
+            value={priceOp}
+            onChange={(e) => setPriceOp(e.target.value)}
+          >
+            {PRICE_OPS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </Select>
+          <input
+            className="price-input"
+            type="number"
+            min="0"
+            inputMode="numeric"
+            placeholder="Price (₹)"
+            value={priceValue}
+            onChange={(e) => setPriceValue(e.target.value)}
+          />
+          {priceValue !== "" && (
+            <button className="btn-outline btn-sm" onClick={clearPrice}>
+              Clear
+            </button>
+          )}
+        </div>
+
         <span className="spacer" />
 
         {coords && (
@@ -211,7 +266,7 @@ export default function Listings() {
       {listings.length === 0 && (
         <div className="empty">
           {coords
-            ? `No listings within ${filters.maxKm} km. Increase the radius or click "Clear location".`
+            ? `No listings within ${filters.maxKm} km that match your filters. Increase the radius or click "Clear location".`
             : hasFilters
               ? "No listings match your search or filters."
               : "No listings found."}
