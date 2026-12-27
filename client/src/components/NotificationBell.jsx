@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
 
@@ -7,6 +7,7 @@ export default function NotificationBell() {
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const wrapRef = useRef(null);
 
   const load = async () => {
     try {
@@ -32,6 +33,32 @@ export default function NotificationBell() {
     setItems([]); // Read notifications disappear from the list
   };
 
+  // While the panel is open: a tap/click anywhere outside it, or the Escape key, closes it
+  useEffect(() => {
+    if (!open) return;
+
+    const onOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+        setItems([]);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        setItems([]);
+      }
+    };
+
+    // pointerdown covers mouse, touch and pen
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   const toggle = async () => {
     if (open) {
       closePanel();
@@ -53,7 +80,7 @@ export default function NotificationBell() {
   };
 
   return (
-    <div className="notif-wrap" data-notif>
+    <div className="notif-wrap" data-notif ref={wrapRef}>
       <button className="notif-btn" onClick={toggle} aria-label="Notifications">
         <svg
           width="18"
