@@ -1,9 +1,10 @@
 const router = require("express").Router();
 const auth = require("../middleware/auth");
+const optionalAuth = require("../middleware/optionalAuth");
 const upload = require("../middleware/upload");
 const c = require("../controllers/listingController");
 
-router.get("/", c.getListings);
+router.get("/", optionalAuth, c.getListings);
 router.get("/mine", auth, c.getMyListings);
 router.get("/stats/me", auth, c.getMyStats);
 router.get("/:id", c.getListing);

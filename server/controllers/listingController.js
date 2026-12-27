@@ -98,6 +98,12 @@ exports.getListings = async (req, res) => {
     const { category, condition, lat, lng, maxKm, q, priceOp, price } =
       req.query;
     const match = { status: { $in: ["available", "requested"] } };
+
+    // Hide the logged-in user's own listings from browsing and the map
+    if (req.userId) {
+      match.seller = { $ne: new mongoose.Types.ObjectId(req.userId) };
+    }
+
     if (category) match.category = category;
     if (condition) match.condition = condition;
 
@@ -147,12 +153,14 @@ exports.getListings = async (req, res) => {
   }
 };
 
-// All listings that belong to the logged-in user (any status)
+
+// Active listings of the logged-in user. Completed ones appear under Sold instead
 exports.getMyListings = async (req, res) => {
   try {
-    const listings = await Listing.find({ seller: req.userId }).sort(
-      "-createdAt",
-    );
+    const listings = await Listing.find({
+      seller: req.userId,
+      status: { $ne: "completed" },
+    }).sort("-createdAt");
     res.json(listings);
   } catch (err) {
     res.status(500).json({ message: err.message });
