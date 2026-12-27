@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Listings from "./pages/Listings";
+import ListingDetail from "./pages/ListingDetail";
 import CreateListing from "./pages/CreateListing";
 import MyListings from "./pages/MyListings";
 import EditListing from "./pages/EditListing";
@@ -29,6 +30,14 @@ export default function App() {
         element={
           <Protected>
             <Listings />
+          </Protected>
+        }
+      />
+      <Route
+        path="/listings/:id"
+        element={
+          <Protected>
+            <ListingDetail />
           </Protected>
         }
       />

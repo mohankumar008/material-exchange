@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MapContainer,
   TileLayer,
@@ -14,7 +15,7 @@ const REQUEST_LABELS = {
   pending: "Requested",
   accepted: "Accepted",
   rejected: "Rejected",
-  picked_up: "Picked up",
+  picked_up: "Handed over",
   completed: "Completed",
 };
 
@@ -39,6 +40,8 @@ export default function ListingsMap({
   currentUserId,
   requestStatus = {},
 }) {
+  const navigate = useNavigate();
+
   // MongoDB uses [lng, lat], Leaflet uses [lat, lng]
   const points = listings.map((l) => [
     l.location.coordinates[1],
@@ -105,6 +108,13 @@ export default function ListingsMap({
                     {l.seller?.ratingCount > 0 &&
                       ` ⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
                   </div>
+
+                  <button
+                    className="btn-outline btn-sm popup-btn"
+                    onClick={() => navigate(`/listings/${l._id}`)}
+                  >
+                    View details
+                  </button>
 
                   {l.seller?._id !== currentUserId &&
                     (status ? (

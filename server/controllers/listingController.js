@@ -3,7 +3,7 @@ const Request = require("../models/Request");
 const mongoose = require("mongoose");
 const cloudinary = require("../config/cloudinary");
 
-const SELLER_FIELDS = "name phone ratingAvg ratingCount";
+const SELLER_FIELDS = "name ratingAvg ratingCount";
 const EDITABLE_FIELDS = [
   "title",
   "description",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
@@ -38,6 +39,7 @@ const imgSrc = (path) =>
 export default function Listings() {
   const { user } = useAuth();
   const toast = useToast();
+  const navigate = useNavigate();
   const [listings, setListings] = useState([]);
   const [myReq, setMyReq] = useState({}); // { listingId: requestStatus }
   const [filters, setFilters] = useState({
@@ -162,6 +164,8 @@ export default function Listings() {
     debouncedPrice !== "" ||
     coords;
 
+  const openDetails = (id) => navigate(`/listings/${id}`);
+
   return (
     <div>
       <div className="page-head">
@@ -284,7 +288,17 @@ export default function Listings() {
       ) : (
         <div className="listing-grid">
           {listings.map((l) => (
-            <div key={l._id} className="listing-card">
+            <div
+              key={l._id}
+              className="listing-card clickable"
+              role="link"
+              tabIndex={0}
+              onClick={() => openDetails(l._id)}
+              onKeyDown={(e) => {
+                if (e.target === e.currentTarget && e.key === "Enter")
+                  openDetails(l._id);
+              }}
+            >
               {l.images[0] ? (
                 <img
                   className="listing-img"
@@ -325,7 +339,10 @@ export default function Listings() {
                     {l.seller?.ratingCount > 0 &&
                       ` ⭐ ${l.seller.ratingAvg} (${l.seller.ratingCount})`}
                   </span>
-                  {requestButton(l)}
+                  {/* Clicking the button must not open the details page */}
+                  <div onClick={(e) => e.stopPropagation()}>
+                    {requestButton(l)}
+                  </div>
                 </div>
               </div>
             </div>
